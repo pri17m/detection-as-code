@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/registry/registry_set/registry_set_add_load_service_in_safe_mode.yml ; https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1112/T1112.md ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "malicious",
+  "variant": "reg.exe ADD ...\\SafeBoot\\Minimal\\AtomicSafeMode /VE /D Service (Atomic Red Team T1112)",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T02:00:00Z",
+      "DeviceId": "synthetic-ws11",
+      "DeviceName": "ws11.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\SafeBoot\\Minimal\\AtomicSafeMode",
+      "RegistryValueName": "(Default)",
+      "RegistryValueData": "Service",
+      "InitiatingProcessFileName": "reg.exe",
+      "InitiatingProcessFolderPath": "C:\\Windows\\System32\\reg.exe",
+      "InitiatingProcessCommandLine": "REG ADD \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SafeBoot\\Minimal\\AtomicSafeMode\" /VE /T REG_SZ /F /D \"Service\"",
+      "InitiatingProcessAccountName": "administrator"
+    }
+  ]
+}
