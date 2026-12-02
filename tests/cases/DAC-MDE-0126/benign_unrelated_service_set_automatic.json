@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://docs.zerotier.com/config/ ; https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-extend-data",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "benign",
+  "variant": "Windows Update service start type change",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceRegistryEvents",
+      "Timestamp": "2026-12-02T03:00:00Z",
+      "DeviceId": "synthetic-fs02",
+      "DeviceName": "fs02.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\wuauserv",
+      "RegistryValueName": "Start",
+      "RegistryValueData": "2",
+      "InitiatingProcessFileName": "svchost.exe",
+      "InitiatingProcessCommandLine": "svchost.exe -k netsvcs",
+      "InitiatingProcessAccountName": "system"
+    }
+  ]
+}

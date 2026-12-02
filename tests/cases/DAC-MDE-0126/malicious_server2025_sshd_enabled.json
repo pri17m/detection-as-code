@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://docs.zerotier.com/config/ ; https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-extend-data",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "malicious",
+  "variant": "Windows Server 2025 ships sshd installed; attacker only sets it to automatic",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceRegistryEvents",
+      "Timestamp": "2026-12-02T02:00:00Z",
+      "DeviceId": "synthetic-fs02",
+      "DeviceName": "fs02.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\sshd",
+      "RegistryValueName": "Start",
+      "RegistryValueData": "2",
+      "InitiatingProcessFileName": "powershell.exe",
+      "InitiatingProcessCommandLine": "powershell.exe -ep bypass -c Set-Service -Name sshd -StartupType Automatic; Start-Service sshd",
+      "InitiatingProcessAccountName": "system"
+    }
+  ]
+}

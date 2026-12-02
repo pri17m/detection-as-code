@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://docs.zerotier.com/config/ ; https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-extend-data",
+  "platform": "defender",
+  "table": "DeviceEvents",
+  "label": "malicious",
+  "variant": "ServiceInstalled event for ZeroTierOneService (audit policy on)",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceEvents",
+      "Timestamp": "2026-12-02T01:10:01Z",
+      "DeviceId": "synthetic-fs02",
+      "DeviceName": "fs02.corp.example",
+      "ActionType": "ServiceInstalled",
+      "FileName": "zerotier-one_x64.exe",
+      "FolderPath": "C:\\ProgramData\\ZeroTier\\One",
+      "AdditionalFields": "{\"ServiceName\": \"ZeroTierOneService\", \"ServiceStartType\": 2}",
+      "InitiatingProcessFileName": "msiexec.exe",
+      "InitiatingProcessCommandLine": "C:\\Windows\\system32\\msiexec.exe /V",
+      "InitiatingProcessAccountName": "system"
+    }
+  ]
+}

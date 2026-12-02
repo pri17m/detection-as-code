@@ -1,0 +1,100 @@
+id: DAC-MDE-0126
+title: 'MDE: ZeroTier One or OpenSSH Server (sshd) service installed or set to start automatically on Windows'
+description: 'Attack phase: persistence and command and control after the beachhead, when the operator adds a remote-access
+  layer that survives removal of the beacon. DeviceRegistryEvents where the service key ZeroTierOneService or sshd is created,
+  or its Start value is set to 2 (automatic); plus DeviceEvents ServiceInstalled for the same services or their binaries.
+  Results are grouped per device and MeshVpnPlusSshServer marks hosts that gained both, which is the exact Eclipse pattern.
+  Ransom-ISAC (3.7, 1.2): zt.b64 installs ZeroTier, joins a network through the local API, installs Microsoft OpenSSH, sets
+  sshd to automatic and opens TCP 22; ''Detect ZeroTier and sshd as well as the beacon''. No existing rule names ZeroTier
+  or sshd (RMM rules DAC-MDE-0066 / DAC-CS-0065 list other tools). The ZeroTier network ID is not used. telemetry_validated
+  false.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - command-and-control
+  - persistence
+  - initial-access
+  - privilege-escalation
+  techniques:
+  - T1219
+  - T1133
+  - T1543.003
+  - T1021.004
+severity: medium
+false_positives:
+- Admins enabling OpenSSH Server on purpose (Microsoft documents it as a supported Windows Server feature, on by default to
+  install on Server 2025). Expect this on build or jump servers; allowlist by device after review. Volume not measured.
+- Teams that use ZeroTier for legitimate remote access or labs. Confirm against the approved remote-access list.
+- Reinstall or in-place upgrade of either product recreates the service key.
+references:
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://docs.zerotier.com/config/
+- https://docs.zerotier.com/faq/cannotconnecttoservice/
+- https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/install/hklm-system-currentcontrolset-services-registry-tree
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-extend-data
+- https://www.microsoft.com/en-us/security/blog/2022/08/24/looking-for-the-sliver-lining-hunting-for-emerging-command-and-control-frameworks/
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceevents-table
+- https://attack.mitre.org/techniques/T1219/
+- https://attack.mitre.org/techniques/T1133/
+- https://attack.mitre.org/techniques/T1543/003/
+- https://attack.mitre.org/techniques/T1021/004/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- ActionType
+- RegistryKey
+- RegistryValueName
+- RegistryValueData
+- AdditionalFields
+- FileName
+- FolderPath
+- InitiatingProcessFileName
+- InitiatingProcessCommandLine
+- InitiatingProcessAccountName
+tags:
+- behavioural
+- clean-room
+- eclipse-ransomware
+- remote-access
+- zerotier
+- openssh
+- draft
+query:
+  defender: |
+    let Lookback = 1d;
+    // ZeroTierOneService = ZeroTier One system service (ZeroTier docs); sshd = OpenSSH SSH Server (Microsoft Learn)
+    let Watched = dynamic(["zerotieroneservice", "sshd"]);
+    let ServiceKey = @"(?i)\\(?:CurrentControlSet|ControlSet\d{3})\\Services\\([^\\]+)$";
+    let Reg = DeviceRegistryEvents
+        | where Timestamp > ago(Lookback)
+        | where ActionType in ("RegistryKeyCreated", "RegistryValueSet")
+        | extend ServiceName = tolower(extract(ServiceKey, 1, RegistryKey))
+        | where ServiceName in (Watched)
+        // key created = new service; Start = 2 = automatic start (covers Windows Server 2025, where sshd ships installed but off)
+        | where ActionType == "RegistryKeyCreated" or (RegistryValueName =~ "Start" and RegistryValueData == "2")
+        | extend Signal = iff(ActionType == "RegistryKeyCreated", "service_key_created", "start_type_set_automatic")
+        | project Timestamp, DeviceId, DeviceName, ServiceName, Signal, BinaryPath = "",
+            InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName;
+    // ServiceInstalled needs the 'Audit Security System Extension' policy (Microsoft Learn); the registry branch does not
+    let Svc = DeviceEvents
+        | where Timestamp > ago(Lookback)
+        | where ActionType == "ServiceInstalled"
+        | extend ServiceName = tolower(tostring(parse_json(AdditionalFields).ServiceName))
+        | where ServiceName in (Watched) or FileName in~ ("zerotier-one_x64.exe", "zerotier-one_x86.exe", "sshd.exe")
+        | project Timestamp, DeviceId, DeviceName, ServiceName, Signal = "service_installed", BinaryPath = FolderPath,
+            InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName;
+    union Reg, Svc
+    | summarize Services = make_set(ServiceName), Signals = make_set(Signal), Installers = make_set(InitiatingProcessFileName, 10),
+        InstallerCommandLines = make_set(InitiatingProcessCommandLine, 10), Accounts = make_set(InitiatingProcessAccountName, 5),
+        BinaryPaths = make_set(BinaryPath, 5), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+        by DeviceId, DeviceName
+    | extend MeshVpnPlusSshServer = set_has_element(Services, "zerotieroneservice") and set_has_element(Services, "sshd")
