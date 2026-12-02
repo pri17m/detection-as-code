@@ -1,19 +1,34 @@
 author: Detection Engineer
 references:
 - https://attack.mitre.org/techniques/T1047/
-title: "MDE: WmiPrvSE \u2192 powershell/cmd"
-description: DeviceProcessEvents parent/child
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-process
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmiprvse_susp_child_processes.yml
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+title: 'MDE: WmiPrvSE starts a shell, script host or LOLBin, or an exe from ProgramData / a user-writable path'
+description: 'Attack phase: lateral movement and execution, when the operator starts a payload on another host through remote
+  WMI (Win32_Process Create runs the child under WmiPrvSE.exe on the target). DeviceProcessEvents with parent WmiPrvSE.exe
+  and a child that is PowerShell, mshta, rundll32, regsvr32, wscript, cscript or certutil; cmd.exe that chains into one of
+  those or into ProgramData / Users\Public; or any executable running from ProgramData, Users\Public, Windows\Temp, PerfLogs
+  or AppData. Ransom-ISAC''s Eclipse report (13.2, section 6): Invoke-WmiMethod -Class Win32_Process -Name Create -ArgumentList
+  ''C:\ProgramData\$name''. Tightened on 3 Dec 2026: the previous query read DeviceEvents ''Wmi'' action types and never looked
+  at WmiPrvSE children, despite the title. telemetry_validated false.'
 severity: high
 telemetry_validated: false
 platforms:
 - defender
 required_fields:
 - DeviceName
+- AccountName
 - FileName
+- FolderPath
 - ProcessCommandLine
 - InitiatingProcessFileName
+- InitiatingProcessCommandLine
 false_positives:
-- Tune after baselining; experimental sketch may be noisy.
+- Management tools that run scripts through WMI (inventory, patching). Plain cmd without a chained interpreter is not matched.
+  Volume not measured.
+- Software that installs agents into ProgramData and is started by WMI. Allowlist by path after review.
 id: DAC-MDE-0038
 status: experimental
 tags:
@@ -21,13 +36,17 @@ tags:
 - P0
 - parity:DAC-WIN-0113
 query:
-  defender: 'DeviceEvents
-
-    | where ActionType has "Wmi" or AdditionalFields has "EventConsumer"
-
-    | project Timestamp, DeviceName, ActionType, AdditionalFields
-
-    '
+  defender: |
+    DeviceProcessEvents
+    | where InitiatingProcessFileName =~ "WmiPrvSE.exe"
+    | where FileName !in~ ("WerFault.exe", "WmiPrvSE.exe")
+    | extend Branch = case(
+        FileName in~ ("powershell.exe", "pwsh.exe", "mshta.exe", "rundll32.exe", "regsvr32.exe", "wscript.exe", "cscript.exe", "certutil.exe"), "interpreter_or_lolbin",
+        FileName =~ "cmd.exe" and ProcessCommandLine matches regex @"(?i)(powershell|pwsh|mshta|rundll32|regsvr32|wscript|cscript|\\programdata\\|\\users\\public\\)", "cmd_chain",
+        FolderPath matches regex @"(?i)^[a-z]:\\(programdata|users\\public|windows\\temp|perflogs|users\\[^\\]+\\appdata)\\", "exe_from_user_writable_path",
+        "")
+    | where isnotempty(Branch)
+    | project Timestamp, DeviceName, AccountName, Branch, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine
 sourcetypes:
 - mde:advanced_hunting
 mitre:

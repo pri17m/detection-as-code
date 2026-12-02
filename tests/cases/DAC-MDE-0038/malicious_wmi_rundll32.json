@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmiprvse_susp_child_processes.yml ; https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-process ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "malicious",
+  "variant": "WmiPrvSE starts rundll32 (SigmaHQ 8a582fe2 child list)",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T01:06:00Z",
+      "DeviceId": "synthetic-ws12",
+      "DeviceName": "ws12.corp.example",
+      "InitiatingProcessFileName": "WmiPrvSE.exe",
+      "FileName": "rundll32.exe",
+      "FolderPath": "C:\\Windows\\System32\\rundll32.exe",
+      "ProcessCommandLine": "rundll32.exe C:\\Users\\Public\\a.dll,Start",
+      "AccountName": "administrator"
+    }
+  ]
+}
