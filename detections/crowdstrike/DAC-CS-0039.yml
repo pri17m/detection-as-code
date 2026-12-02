@@ -1,18 +1,35 @@
 author: Detection Engineer
 references:
 - https://attack.mitre.org/techniques/T1047/
-title: 'Falcon: WmiPrvSE spawning script interpreter'
-description: "Parent WmiPrvSE \u2192 cmd/ps"
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-process
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmiprvse_susp_child_processes.yml
+- https://github.com/CrowdStrike/logscale-community-content/blob/main/Queries-Only/Helpful-CQL-Queries/ProcessRollup2%20Curation.md
+title: 'Falcon: WmiPrvSE starts a shell, script host or LOLBin, or an exe from ProgramData / a user-writable path'
+description: 'Attack phase: lateral movement and execution through remote WMI (Win32_Process Create runs the child under WmiPrvSE.exe
+  on the target). ProcessRollup2 with ParentBaseFileName WmiPrvSE.exe and a child that is PowerShell, mshta, rundll32, regsvr32,
+  wscript, cscript or certutil; cmd.exe chaining into one of those or into ProgramData / Users\Public; or any executable under
+  ProgramData, Users\Public, Windows\Temp, PerfLogs or AppData. Ransom-ISAC''s Eclipse report (13.2, section 6): Invoke-WmiMethod
+  Win32_Process Create ''C:\ProgramData\$name''. Tightened on 3 Dec 2026: the previous query used a non-LogScale pseudo syntax
+  and only matched cmd/powershell/pwsh, so a ProgramData payload was missed. Field names follow public CrowdStrike logscale-community-content.
+  telemetry_validated false.'
 severity: high
 telemetry_validated: false
 platforms:
 - crowdstrike
 required_fields:
+- '#event_simpleName'
+- event_platform
+- aid
+- ComputerName
+- UserName
 - ImageFileName
 - CommandLine
 - ParentBaseFileName
 false_positives:
-- Tune after baselining; experimental sketch may be noisy.
+- Management tools that run scripts through WMI (inventory, patching). Plain cmd without a chained interpreter is not matched.
+  Volume not measured.
+- Agents in ProgramData started by WMI. Allowlist by path after review.
 id: DAC-CS-0039
 status: experimental
 tags:
@@ -20,9 +37,18 @@ tags:
 - P0
 - parity:DAC-WIN-0113
 query:
-  crowdstrike: 'ParentBaseFileName="WmiPrvSE.exe" AND ImageFileName IN ["cmd.exe","powershell.exe","pwsh.exe"]
-
-    '
+  crowdstrike: |
+    #event_simpleName=ProcessRollup2 event_platform=Win
+    | ParentBaseFileName=/^wmiprvse\.exe$/i
+    | ImageFileName!=/\\(werfault|wmiprvse)\.exe$/i
+    | case {
+        ImageFileName=/\\(powershell|pwsh|mshta|rundll32|regsvr32|wscript|cscript|certutil)\.exe$/i | Branch := "interpreter_or_lolbin";
+        ImageFileName=/\\cmd\.exe$/i CommandLine=/(powershell|pwsh|mshta|rundll32|regsvr32|wscript|cscript|\\programdata\\|\\users\\public\\)/i | Branch := "cmd_chain";
+        ImageFileName=/^(\\Device\\HarddiskVolume\d+|[A-Za-z]:)\\(ProgramData|Users\\Public|Windows\\Temp|PerfLogs|Users\\[^\\]+\\AppData)\\/i | Branch := "exe_from_user_writable_path";
+        * | Branch := "none";
+      }
+    | Branch != "none"
+    | groupBy([aid, ComputerName, UserName, Branch, ImageFileName, CommandLine, ParentBaseFileName], function=count())
 sourcetypes:
 - falcon:process
 mitre:

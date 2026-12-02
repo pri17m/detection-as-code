@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmiprvse_susp_child_processes.yml ; https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-process ; https://github.com/CrowdStrike/logscale-community-content/blob/main/Queries-Only/Helpful-CQL-Queries/ProcessRollup2%20Curation.md",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "malicious",
+  "variant": "WmiPrvSE starts rundll32 (SigmaHQ 8a582fe2 child list)",
+  "expect_alert": true,
+  "result": "not run (no LogScale runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "@timestamp": "2026-12-02T01:06:00Z",
+      "aid": "synthetic-aid-ws12",
+      "ComputerName": "WS12",
+      "event_platform": "Win",
+      "#event_simpleName": "ProcessRollup2",
+      "ParentBaseFileName": "WmiPrvSE.exe",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\rundll32.exe",
+      "CommandLine": "rundll32.exe C:\\Users\\Public\\a.dll,Start",
+      "UserName": "administrator"
+    }
+  ]
+}
