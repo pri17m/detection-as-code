@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://docs.wasabi.com/docs/how-do-i-use-aws-cli-with-wasabi ; https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "near_miss",
+  "variant": "Explicit --endpoint-url to an AWS FIPS endpoint",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T03:00:00Z",
+      "DeviceId": "synthetic-fs02",
+      "DeviceName": "fs02.corp.example",
+      "FileName": "aws.exe",
+      "FolderPath": "C:\\Program Files\\Amazon\\AWSCLIV2\\aws.exe",
+      "ProcessCommandLine": "aws.exe s3 sync D:\\Backups s3://corp-backups-gov/ --endpoint-url https://s3-fips.us-gov-west-1.amazonaws.com",
+      "InitiatingProcessFileName": "powershell.exe",
+      "InitiatingProcessCommandLine": "powershell.exe -ep bypass -f C:\\ProgramData\\b\\{victim}_backup.ps1",
+      "InitiatingProcessParentFileName": "svchost.exe",
+      "AccountName": "system"
+    }
+  ]
+}

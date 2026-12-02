@@ -1,0 +1,95 @@
+id: DAC-MDE-0127
+title: 'MDE: AWS CLI s3 sync / cp / mv sends data to a non-AWS S3-compatible endpoint (Wasabi-style exfiltration)'
+description: 'Attack phase: exfiltration near the end of the intrusion, before the locker runs. DeviceProcessEvents where
+  aws.exe runs s3 sync, cp, mv or s3api put-object with --endpoint-url pointing at a host that is not amazonaws.com or api.aws;
+  plus DeviceNetworkEvents where the same aws.exe transfer connects to a non-AWS host, which catches endpoints set in a profile
+  or AWS_ENDPOINT_URL. AwsCliNewOnDevice marks hosts with no aws.exe run in the previous 30 days (the report''s ''new AWS
+  CLI install on a server''). Ransom-ISAC (3.6, 1.2): the operators install AWS CLI from the genuine MSI and copy local and
+  UNC paths into per-victim Wasabi buckets with aws s3 sync, used unchanged across three campaigns. Matching is on ''not AWS'',
+  never on the Wasabi domain, so Backblaze, MinIO or any other S3-compatible store is caught the same way. Existing exfiltration
+  rules cover rclone only (DAC-MDE-0078). telemetry_validated false.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - exfiltration
+  techniques:
+  - T1567.002
+  - T1048
+severity: medium
+false_positives:
+- Legitimate backups to Wasabi, Backblaze B2 or on-prem MinIO with the AWS CLI (Wasabi documents this exact setup). Allowlist
+  by device and endpoint after review. Volume not measured.
+- Developers testing against LocalStack or MinIO on localhost. EndpointHost shows localhost or a lab host.
+references:
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://docs.wasabi.com/docs/how-do-i-use-aws-cli-with-wasabi
+- https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html
+- https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-endpoints.html
+- https://docs.aws.amazon.com/cli/latest/reference/s3/sync.html
+- https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table
+- https://attack.mitre.org/techniques/T1567/002/
+- https://attack.mitre.org/techniques/T1048/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- FileName
+- ProcessCommandLine
+- AccountName
+- InitiatingProcessFileName
+- InitiatingProcessCommandLine
+- InitiatingProcessParentFileName
+- InitiatingProcessAccountName
+- RemoteUrl
+tags:
+- behavioural
+- clean-room
+- eclipse-ransomware
+- exfiltration
+- aws-cli
+- s3-compatible
+- draft
+- parity:DAC-CS-0255
+query:
+  defender: |
+    let Lookback = 1d;
+    let Baseline = 30d;
+    // Hosts that belong to AWS itself; anything else is a third-party S3-compatible endpoint (Wasabi, Backblaze, MinIO, ...)
+    let AwsHost = @"(^|\.)amazonaws\.com(\.cn)?$|(^|\.)api\.aws$";
+    let S3Transfer = @"(?i)\bs3\s+(sync|cp|mv)\b|\bs3api\s+put-object\b";
+    let SeenBefore = DeviceProcessEvents
+        | where Timestamp between (ago(Baseline) .. ago(Lookback))
+        | where FileName in~ ("aws.exe", "aws")
+        | distinct DeviceId;
+    let Cli = DeviceProcessEvents
+        | where Timestamp > ago(Lookback)
+        | where FileName in~ ("aws.exe", "aws")
+        | where ProcessCommandLine matches regex S3Transfer
+        | extend EndpointHost = tolower(extract(@"(?i)--endpoint-url[=\s]+[""']?https?://([^/\s""':]+)", 1, ProcessCommandLine))
+        | where isnotempty(EndpointHost) and not(EndpointHost matches regex AwsHost)
+        | project Timestamp, DeviceId, DeviceName, Signal = "endpoint_url_on_command_line", EndpointHost, CommandLine = ProcessCommandLine,
+            Parent = InitiatingProcessFileName, ParentCommandLine = InitiatingProcessCommandLine, GrandParent = InitiatingProcessParentFileName, AccountName;
+    // Endpoint set in a profile or AWS_ENDPOINT_URL does not show on the command line; the connection does
+    let Net = DeviceNetworkEvents
+        | where Timestamp > ago(Lookback)
+        | where InitiatingProcessFileName in~ ("aws.exe", "aws")
+        | where InitiatingProcessCommandLine matches regex S3Transfer
+        | where isnotempty(RemoteUrl)
+        | extend EndpointHost = tolower(extract(@"^(?:[a-zA-Z]+://)?([^/:]+)", 1, RemoteUrl))
+        | where isnotempty(EndpointHost) and not(EndpointHost matches regex AwsHost)
+        | project Timestamp, DeviceId, DeviceName, Signal = "connection_to_non_aws_endpoint", EndpointHost, CommandLine = InitiatingProcessCommandLine,
+            Parent = InitiatingProcessParentFileName, ParentCommandLine = "", GrandParent = "", AccountName = InitiatingProcessAccountName;
+    union Cli, Net
+    | summarize Signals = make_set(Signal), CommandLines = make_set(CommandLine, 10), Parents = make_set(Parent, 5),
+        ParentCommandLines = make_set(ParentCommandLine, 5), GrandParents = make_set(GrandParent, 5), Accounts = make_set(AccountName, 5),
+        Events = count(), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+        by DeviceId, DeviceName, EndpointHost
+    | extend AwsCliNewOnDevice = DeviceId !in (SeenBefore)
