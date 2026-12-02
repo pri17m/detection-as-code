@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool/ ; https://hijacklibs.net/entries/microsoft/built-in/mpclient.html ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceImageLoadEvents",
+  "label": "near_miss",
+  "variant": "Servicing copy under WinSxS (excluded, SigmaHQ 418dc89a filter)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceImageLoadEvents",
+      "Timestamp": "2026-12-02T05:00:00Z",
+      "DeviceId": "synthetic-ws07",
+      "DeviceName": "ws07.edu.example",
+      "FileName": "MpClient.dll",
+      "FolderPath": "C:\\Windows\\WinSxS\\amd64_windows-defender-am-default-definitions_31bf3856ad364e35_10.0.26100.1_none\\MpClient.dll",
+      "InitiatingProcessFileName": "TiWorker.exe",
+      "InitiatingProcessFolderPath": "C:\\Windows\\WinSxS\\amd64_microsoft-windows-servicingstack_31bf3856ad364e35_10.0.26100.1_none\\TiWorker.exe",
+      "InitiatingProcessCommandLine": "TiWorker.exe -Embedding",
+      "InitiatingProcessParentFileName": "svchost.exe",
+      "InitiatingProcessAccountName": "librarian01",
+      "InitiatingProcessSHA1": "0000000000000000000000000000000000000001"
+    }
+  ]
+}
