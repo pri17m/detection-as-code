@@ -1,8 +1,15 @@
 author: Detection Engineer
 references:
 - https://attack.mitre.org/techniques/T1490/
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-delete-shadows
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
 title: 'MDE: vssadmin delete shadows'
-description: DeviceProcessEvents
+description: 'Attack phase: impact preparation, just before encryption, when the locker removes Volume Shadow Copies so files
+  cannot be restored. DeviceProcessEvents where vssadmin.exe (by name or original file name) runs ''delete shadows'', or wmic.exe
+  runs a shadowcopy delete. Ransom-ISAC''s Eclipse report (6.4, 13.2) lists ''vssadmin delete shadows /all /quiet'' after
+  Set-MpPreference in the locker''s preparation step. Tightened on 3 Dec 2026: the previous query was a copy of DAC-MDE-0016
+  (ntdsutil / IFM) and never checked for ''delete shadows''. telemetry_validated false.'
 severity: high
 telemetry_validated: false
 platforms:
@@ -10,10 +17,14 @@ platforms:
 required_fields:
 - DeviceName
 - FileName
+- ProcessVersionInfoOriginalFileName
 - ProcessCommandLine
+- AccountName
 - InitiatingProcessFileName
+- InitiatingProcessCommandLine
 false_positives:
-- Tune after baselining; experimental sketch may be noisy.
+- Backup software or admins deleting shadow copies on purpose (for example to free space). Check the parent process. Volume
+  not measured.
 id: DAC-MDE-0048
 status: experimental
 tags:
@@ -21,9 +32,17 @@ tags:
 - P0
 - parity:DAC-CS starters
 query:
-  defender: "DeviceProcessEvents\n| where FileName in~ (\"ntdsutil.exe\",\"vssadmin.exe\",\"diskshadow.exe\"\
-    )\n   or ProcessCommandLine has_any (\"ntds.dit\",\"IFM\")\n| project Timestamp, DeviceName, AccountName,\
-    \ FileName, ProcessCommandLine\n"
+  defender: |
+    DeviceProcessEvents
+    | where (
+            (FileName =~ "vssadmin.exe" or ProcessVersionInfoOriginalFileName =~ "VSSADMIN.EXE")
+            and ProcessCommandLine matches regex @"(?i)\bdelete\s+shadows\b"
+        )
+        or (
+            (FileName =~ "wmic.exe" or ProcessVersionInfoOriginalFileName =~ "wmic.exe")
+            and ProcessCommandLine matches regex @"(?i)\bshadowcopy\b.*\bdelete\b"
+        )
+    | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine
 sourcetypes:
 - mde:advanced_hunting
 mitre:

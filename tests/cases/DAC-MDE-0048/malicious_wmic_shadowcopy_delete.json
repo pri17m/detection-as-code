@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-delete-shadows ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table ; https://attack.mitre.org/techniques/T1490/",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "malicious",
+  "variant": "wmic shadowcopy delete (ATT&CK T1490 procedure)",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T01:02:00Z",
+      "DeviceId": "synthetic-srv09",
+      "DeviceName": "srv09.corp.example",
+      "FileName": "wmic.exe",
+      "ProcessVersionInfoOriginalFileName": "WMIC.EXE",
+      "ProcessCommandLine": "wmic shadowcopy delete /nointeractive",
+      "AccountName": "administrator",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe /c"
+    }
+  ]
+}
