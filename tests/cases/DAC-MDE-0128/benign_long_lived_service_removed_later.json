@@ -1,0 +1,33 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/fortra/impacket/blob/master/examples/smbexec.py ; https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-delete ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table ; https://learn.microsoft.com/en-us/azure/sentinel/normalization-schema-registry-event",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "benign",
+  "variant": "Agent service uninstalled three hours after install",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T02:00:00Z",
+      "DeviceId": "synthetic-srv05",
+      "DeviceName": "srv05.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\VendorAgent",
+      "RegistryValueName": "ImagePath",
+      "RegistryValueData": "\"C:\\Program Files\\Vendor\\agent.exe\"",
+      "InitiatingProcessFileName": "services.exe",
+      "InitiatingProcessAccountName": "system"
+    },
+    {
+      "Timestamp": "2026-12-02T05:00:00Z",
+      "DeviceId": "synthetic-srv05",
+      "DeviceName": "srv05.corp.example",
+      "ActionType": "RegistryKeyDeleted",
+      "RegistryKey": "",
+      "PreviousRegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\VendorAgent",
+      "InitiatingProcessFileName": "services.exe",
+      "InitiatingProcessAccountName": "system"
+    }
+  ]
+}
