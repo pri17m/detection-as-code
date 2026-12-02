@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table ; https://attack.mitre.org/techniques/T1484/001/",
+  "platform": "defender",
+  "table": "DeviceFileEvents",
+  "label": "benign",
+  "variant": "DFS Replication writes the same ScheduledTasks.xml on DC02",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T01:00:30Z",
+      "DeviceId": "synthetic-dc02",
+      "DeviceName": "dc02.corp.example",
+      "ActionType": "FileCreated",
+      "FolderPath": "C:\\Windows\\SYSVOL\\domain\\Policies\\{6AC1786C-016F-11D2-945F-00C04FB984F9}\\Machine\\Preferences\\ScheduledTasks\\ScheduledTasks.xml",
+      "FileName": "ScheduledTasks.xml",
+      "SHA1": "0000000000000000000000000000000000000003",
+      "InitiatingProcessFileName": "dfsrs.exe",
+      "InitiatingProcessAccountName": "system",
+      "RequestAccountName": "Administrator",
+      "RequestAccountDomain": "CORP",
+      "RequestSourceIP": "192.0.2.10",
+      "RequestProtocol": "Smb"
+    }
+  ]
+}

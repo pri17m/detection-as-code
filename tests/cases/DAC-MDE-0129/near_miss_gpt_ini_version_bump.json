@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table ; https://attack.mitre.org/techniques/T1484/001/",
+  "platform": "defender",
+  "table": "DeviceFileEvents",
+  "label": "near_miss",
+  "variant": "GPT.INI version bump on every GPO edit",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T02:00:00Z",
+      "DeviceId": "synthetic-dc01",
+      "DeviceName": "dc01.corp.example",
+      "ActionType": "FileModified",
+      "FolderPath": "C:\\Windows\\SYSVOL\\domain\\Policies\\{6AC1786C-016F-11D2-945F-00C04FB984F9}\\GPT.INI",
+      "FileName": "GPT.INI",
+      "SHA1": "0000000000000000000000000000000000000003",
+      "InitiatingProcessFileName": "System",
+      "InitiatingProcessAccountName": "system",
+      "RequestAccountName": "Administrator",
+      "RequestAccountDomain": "CORP",
+      "RequestSourceIP": "192.0.2.10",
+      "RequestProtocol": "Smb"
+    }
+  ]
+}
