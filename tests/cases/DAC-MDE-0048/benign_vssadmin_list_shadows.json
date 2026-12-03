@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin-delete-shadows ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table ; https://attack.mitre.org/techniques/T1490/",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "benign",
+  "variant": "Admin lists shadow copies",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T02:00:00Z",
+      "DeviceId": "synthetic-srv09",
+      "DeviceName": "srv09.corp.example",
+      "FileName": "vssadmin.exe",
+      "ProcessVersionInfoOriginalFileName": "VSSADMIN.EXE",
+      "ProcessCommandLine": "vssadmin list shadows",
+      "AccountName": "administrator",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe /c"
+    }
+  ]
+}
