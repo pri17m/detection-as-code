@@ -1,0 +1,75 @@
+id: DAC-MDE-0130
+title: 'MDE: SafeBoot Minimal/Network entry added by a process named after the entry, from a user-writable path, or by a script
+  host'
+description: 'Attack phase: impact preparation, when a locker makes sure it also runs if the machine is rebooted into Safe
+  Mode, where most security tools do not start. DeviceRegistryEvents where a key or value is written under Control\SafeBoot\Minimal\<name>
+  or \Network\<name>, not by TrustedInstaller, TiWorker or msiexec, and at least one of: the entry name equals the writing
+  executable''s name without extension, the writer runs from ProgramData / Users / Windows\Temp / PerfLogs, or the writer
+  is reg, regedit, PowerShell, cmd or a script host. Ransom-ISAC (7.7, 13.2, A.4): Eclipse locker.exe creates SafeBoot\Minimal\<stem>
+  and \Network\<stem> with value Service on every elevated run, through the registry API. CrowdStrike DAC-CS-0235 / DAC-CS-0241
+  only see bcdedit or SafeBoot paths on a command line, so they miss this; Defender had nothing. telemetry_validated false.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - defense-impairment
+  - persistence
+  techniques:
+  - T1688
+  - T1112
+severity: high
+false_positives:
+- Security or management agents that register their service for Safe Mode from a ProgramData-based updater (SigmaHQ lists
+  Sophos, Malwarebytes and Hexnode entries). Review the writer path and allowlist by writer after review. Volume not measured.
+- Admins scripting SafeBoot entries with reg.exe for a recovery tool. Rare; confirm with the admin.
+references:
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/registry/registry_set/registry_set_add_load_service_in_safe_mode.yml
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1112/T1112.md
+- https://learn.microsoft.com/en-us/kusto/query/replace-regex-function
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table
+- https://attack.mitre.org/techniques/T1688/
+- https://attack.mitre.org/techniques/T1112/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- ActionType
+- RegistryKey
+- RegistryValueData
+- InitiatingProcessFileName
+- InitiatingProcessFolderPath
+- InitiatingProcessCommandLine
+- InitiatingProcessAccountName
+tags:
+- behavioural
+- clean-room
+- eclipse-ransomware
+- safe-mode
+- ransomware-prep
+- draft
+query:
+  defender: |
+    let Lookback = 1d;
+    let Servicing = dynamic(["trustedinstaller.exe", "tiworker.exe", "msiexec.exe"]);
+    let ScriptHosts = dynamic(["reg.exe", "regedit.exe", "powershell.exe", "pwsh.exe", "cmd.exe", "wscript.exe", "cscript.exe"]);
+    DeviceRegistryEvents
+    | where Timestamp > ago(Lookback)
+    | where ActionType in ("RegistryKeyCreated", "RegistryValueSet")
+    | extend EntryName = tolower(extract(@"(?i)\\Control\\SafeBoot\\(?:Minimal|Network)\\([^\\]+)$", 1, RegistryKey))
+    | where isnotempty(EntryName)
+    | where InitiatingProcessFileName !in~ (Servicing)
+    | extend WriterStem = tolower(replace_regex(InitiatingProcessFileName, @"\.[^.]+$", ""))
+    | extend NamedAfterWriter = EntryName == WriterStem
+    | extend WriterInUserWritablePath = tolower(InitiatingProcessFolderPath) matches regex @"\\(programdata|users|windows\\temp|perflogs)\\"
+    | extend WriterIsScriptHost = InitiatingProcessFileName in~ (ScriptHosts)
+    | where NamedAfterWriter or WriterInUserWritablePath or WriterIsScriptHost
+    | summarize Modes = make_set(extract(@"(?i)\\SafeBoot\\(Minimal|Network)\\", 1, RegistryKey)), Values = make_set(RegistryValueData, 5),
+        FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+        by DeviceId, DeviceName, EntryName, InitiatingProcessFileName, InitiatingProcessFolderPath, InitiatingProcessCommandLine,
+           InitiatingProcessAccountName, NamedAfterWriter, WriterInUserWritablePath, WriterIsScriptHost

@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/registry/registry_set/registry_set_add_load_service_in_safe_mode.yml ; https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1112/T1112.md ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "near_miss",
+  "variant": "Management agent under Program Files adds a differently named SafeBoot entry (SigmaHQ MBAM-style)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T04:00:00Z",
+      "DeviceId": "synthetic-ws11",
+      "DeviceName": "ws11.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\SafeBoot\\Network\\MBAMService",
+      "RegistryValueName": "(Default)",
+      "RegistryValueData": "Service",
+      "InitiatingProcessFileName": "MBAMInstallerService.exe",
+      "InitiatingProcessFolderPath": "C:\\Program Files\\Malwarebytes\\Anti-Malware\\MBAMInstallerService.exe",
+      "InitiatingProcessCommandLine": "MBAMInstallerService.exe",
+      "InitiatingProcessAccountName": "administrator"
+    }
+  ]
+}

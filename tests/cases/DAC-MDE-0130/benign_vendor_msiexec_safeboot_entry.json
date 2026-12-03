@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/registry/registry_set/registry_set_add_load_service_in_safe_mode.yml ; https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1112/T1112.md ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "benign",
+  "variant": "AV installer (msiexec) adds its service to SafeBoot (SigmaHQ Sophos filter)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T03:00:00Z",
+      "DeviceId": "synthetic-ws11",
+      "DeviceName": "ws11.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\SafeBoot\\Minimal\\SAVService",
+      "RegistryValueName": "(Default)",
+      "RegistryValueData": "Service",
+      "InitiatingProcessFileName": "msiexec.exe",
+      "InitiatingProcessFolderPath": "C:\\Windows\\System32\\msiexec.exe",
+      "InitiatingProcessCommandLine": "C:\\Windows\\system32\\msiexec.exe /V",
+      "InitiatingProcessAccountName": "administrator"
+    }
+  ]
+}
