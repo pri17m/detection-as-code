@@ -1,0 +1,63 @@
+id: DAC-CS-0255
+title: 'Falcon: AWS CLI s3 sync / cp / mv with --endpoint-url to a non-AWS S3-compatible host (Wasabi-style exfiltration)'
+description: 'Attack phase: exfiltration before the locker runs. ProcessRollup2 where the image is aws or aws.exe, the command
+  line has s3 sync, cp, mv or s3api put-object, and --endpoint-url points at a host that is not amazonaws.com or api.aws.
+  The host is extracted with regex() and lowered; grouping is per host, user, endpoint and parent. Ransom-ISAC (3.6, 1.2):
+  the Eclipse operators install AWS CLI from the genuine MSI and aws s3 sync local and UNC paths into per-victim Wasabi buckets.
+  Matching is on ''not AWS'', never on the Wasabi domain. Endpoints set only in a profile or AWS_ENDPOINT_URL are not visible
+  here; the Defender parity rule DAC-MDE-0127 adds a network branch for that. CrowdStrike rclone coverage is DAC-CS-0223.
+  Field names follow public CrowdStrike logscale-community-content and LogScale function docs. telemetry_validated false.'
+author: DaC
+status: experimental
+platforms:
+- crowdstrike
+sourcetypes:
+- falcon:process
+mitre:
+  tactics:
+  - exfiltration
+  techniques:
+  - T1567.002
+  - T1048
+severity: medium
+false_positives:
+- Legitimate backups to Wasabi, Backblaze B2 or MinIO with the AWS CLI. Allowlist by host and endpoint after review (not measured).
+- Developers testing against LocalStack or MinIO on localhost.
+references:
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://docs.wasabi.com/docs/how-do-i-use-aws-cli-with-wasabi
+- https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html
+- https://docs.aws.amazon.com/cli/latest/reference/s3/sync.html
+- https://library.humio.com/crowdstrike-query-language/functions-regex.html
+- https://library.humio.com/crowdstrike-query-language/functions-lower.html
+- https://github.com/CrowdStrike/logscale-community-content/blob/main/Queries-Only/Helpful-CQL-Queries/ProcessRollup2%20Curation.md
+- https://attack.mitre.org/techniques/T1567/002/
+- https://attack.mitre.org/techniques/T1048/
+telemetry_validated: false
+required_fields:
+- '#event_simpleName'
+- aid
+- ComputerName
+- UserName
+- ImageFileName
+- CommandLine
+- ParentBaseFileName
+tags:
+- behavioural
+- clean-room
+- eclipse-ransomware
+- exfiltration
+- aws-cli
+- s3-compatible
+- draft
+- parity:DAC-MDE-0127
+query:
+  crowdstrike: |
+    #event_simpleName=ProcessRollup2
+    | ImageFileName=/(\\|\/)aws(\.exe)?$/i
+    | CommandLine=/\bs3\s+(sync|cp|mv)\b|\bs3api\s+put-object\b/i
+    | regex("--endpoint-url[=\\s]+[\"']?https?://(?<EndpointHost>[^/\\s\"':]+)", field=CommandLine, flags="i", strict=true)
+    | EndpointHost := lower(EndpointHost)
+    // hosts that belong to AWS itself; any other S3-compatible endpoint (Wasabi, Backblaze, MinIO) stays
+    | EndpointHost!=/(^|\.)amazonaws\.com(\.cn)?$|(^|\.)api\.aws$/
+    | groupBy([aid, ComputerName, UserName, EndpointHost, ParentBaseFileName], function=[count(as=Runs), collect([CommandLine], limit=10), min(@timestamp, as=FirstSeen), max(@timestamp, as=LastSeen)])

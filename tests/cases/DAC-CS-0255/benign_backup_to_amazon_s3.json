@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://docs.wasabi.com/docs/how-do-i-use-aws-cli-with-wasabi ; https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html ; https://github.com/CrowdStrike/logscale-community-content/blob/main/Queries-Only/Helpful-CQL-Queries/ProcessRollup2%20Curation.md",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "benign",
+  "variant": "Backup to Amazon S3, no endpoint flag",
+  "expect_alert": false,
+  "result": "not run (no LogScale runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "_table": "ProcessRollup2",
+      "@timestamp": "2026-12-02T02:00:00Z",
+      "aid": "synthetic-aid-fs02",
+      "ComputerName": "FS02",
+      "event_platform": "Win",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Program Files\\Amazon\\AWSCLIV2\\aws.exe",
+      "CommandLine": "aws.exe s3 sync D:\\Backups s3://corp-backups-prod/daily/",
+      "ParentBaseFileName": "cmd.exe",
+      "UserName": "FS02$"
+    }
+  ]
+}
