@@ -3,7 +3,7 @@ references:
 - https://attack.mitre.org/techniques/T1562/001/
 - https://attack.mitre.org/resources/updates/updates-april-2026/
 title: 'MDE: attempt stop WinDefend or Sense service'
-description: service stop/disable
+description: 'Duplicate of DAC-MDE-0046: the query is identical, so both rules fire on the same events. Kept only so the ID is not removed; see reviews/DAC-MDE-0046/REVIEW.md. Use DAC-MDE-0046 for alert routing and tuning. Catches defense impairment: Microsoft Defender Antivirus or the Sense service stopped or disabled, or Set-MpPreference used to switch protections off.'
 severity: high
 telemetry_validated: false
 platforms:
@@ -22,6 +22,7 @@ tags:
 - P0
 - parity:DAC-MDE-0005
 - attack-v19-remap
+- needs-review
 query:
   defender: 'DeviceProcessEvents
 

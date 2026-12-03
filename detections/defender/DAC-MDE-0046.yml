@@ -2,8 +2,10 @@ author: Detection Engineer
 references:
 - https://attack.mitre.org/techniques/T1562/001/
 - https://attack.mitre.org/resources/updates/updates-april-2026/
+- https://attack.mitre.org/techniques/T1685/
+- https://learn.microsoft.com/en-us/powershell/module/defender/set-mppreference
 title: 'MDE: Set-MpPreference disable realtime'
-description: PowerShell Defender disable
+description: 'Kept rule for the duplicate pair DAC-MDE-0045 / DAC-MDE-0046 (identical queries; see reviews/DAC-MDE-0046/REVIEW.md). Catches defense impairment: a command line that disables Microsoft Defender Antivirus (Set-MpPreference ... -Disable*, DisableRealtimeMonitoring) or stops or disables the WinDefend or Sense service.'
 severity: high
 telemetry_validated: false
 platforms:
