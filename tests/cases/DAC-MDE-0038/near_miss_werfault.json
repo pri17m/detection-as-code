@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmiprvse_susp_child_processes.yml ; https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-process ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "near_miss",
+  "variant": "WerFault child of WmiPrvSE (SigmaHQ main filter)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T03:00:00Z",
+      "DeviceId": "synthetic-ws12",
+      "DeviceName": "ws12.corp.example",
+      "InitiatingProcessFileName": "WmiPrvSE.exe",
+      "FileName": "WerFault.exe",
+      "FolderPath": "C:\\Windows\\System32\\WerFault.exe",
+      "ProcessCommandLine": "C:\\Windows\\system32\\WerFault.exe -u -p 4120 -s 600",
+      "AccountName": "administrator"
+    }
+  ]
+}
