@@ -1,0 +1,87 @@
+id: DAC-MDE-0125
+title: 'MDE: MpClient.dll loaded, or a Defender binary (MpCmdRun, NisSrv) run, from outside the Defender folders'
+description: 'Attack phase: execution and defence evasion right after initial access, when the operator starts a beacon hidden
+  behind Microsoft''s own signed Defender tool. DeviceImageLoadEvents where MpClient.dll loads from any folder other than
+  Program Files\Windows Defender, ProgramData\Microsoft\Windows Defender\Platform, the legacy Security Client folder or WinSxS;
+  plus DeviceProcessEvents where MpCmdRun.exe, NisSrv.exe, MpDefenderCoreService.exe or DlpUserAgent.exe (by name or original
+  file name) runs from outside those folders. Ransom-ISAC''s Eclipse report (10.2, 1.2) confirms the Streamer beacon ships
+  as MpClient.dll that the genuine MpCmdRun.exe imports, staged in %TEMP%; SentinelOne documented the same pair for a LockBit
+  affiliate in C:\Windows\Help\Windows. CrowdStrike and Splunk already cover user-writable-path side-loads generically (DAC-CS-0243,
+  DAC-CS-0128, DAC-WIN-0083, DAC-WIN-0171); Defender had no image-load side-load rule. telemetry_validated false.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - stealth
+  - execution
+  techniques:
+  - T1574.001
+  - T1036.005
+severity: high
+false_positives:
+- Legacy Microsoft Security Essentials / System Center Endpoint Protection installs outside the excluded folders. SigmaHQ
+  rates this rule's equivalent 'Unlikely'. Volume not measured.
+- A researcher or IR tool copying MpCmdRun.exe to a work folder (for example to run -GetFiles offline). Confirm with the user.
+references:
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool/
+- https://hijacklibs.net/entries/microsoft/built-in/mpclient.html
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/image_load/image_load_side_load_windows_defender.yml
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_mpcmdrun_dll_sideload_defender.yml
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+- https://attack.mitre.org/techniques/T1574/001/
+- https://attack.mitre.org/techniques/T1036/005/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- FileName
+- FolderPath
+- ProcessVersionInfoOriginalFileName
+- ProcessCommandLine
+- AccountName
+- SHA1
+- InitiatingProcessFileName
+- InitiatingProcessFolderPath
+- InitiatingProcessCommandLine
+- InitiatingProcessParentFileName
+- InitiatingProcessAccountName
+- InitiatingProcessSHA1
+tags:
+- behavioural
+- clean-room
+- eclipse-ransomware
+- dll-side-loading
+- defender-binary
+- draft
+query:
+  defender: |
+    let Lookback = 1d;
+    // Defender install folders, plus the legacy Security Essentials / SCEP folder and WinSxS servicing copies (SigmaHQ 418dc89a filter)
+    let DefenderHome = @"^[a-z]:\\(program files( \(x86\))?\\(windows defender|microsoft security client)|programdata\\microsoft\\windows defender\\platform|windows\\winsxs)(\\|$)";
+    // Binaries HijackLibs lists as able to side-load mpclient.dll
+    let DefenderBins = dynamic(["mpcmdrun.exe", "nissrv.exe", "mpdefendercoreservice.exe", "dlpuseragent.exe"]);
+    let Loads = DeviceImageLoadEvents
+        | where Timestamp > ago(Lookback)
+        | where FileName =~ "mpclient.dll"
+        | where not(tolower(FolderPath) matches regex DefenderHome)
+        | project Timestamp, DeviceId, DeviceName, Signal = "mpclient_loaded_outside_defender_folders", DllPath = FolderPath,
+            HostName = InitiatingProcessFileName, HostPath = InitiatingProcessFolderPath, HostCommandLine = InitiatingProcessCommandLine,
+            HostParent = InitiatingProcessParentFileName, AccountName = InitiatingProcessAccountName, HostSHA1 = InitiatingProcessSHA1;
+    let Runs = DeviceProcessEvents
+        | where Timestamp > ago(Lookback)
+        | where FileName in~ (DefenderBins) or ProcessVersionInfoOriginalFileName in~ (DefenderBins)
+        | where not(tolower(FolderPath) matches regex DefenderHome)
+        | project Timestamp, DeviceId, DeviceName, Signal = "defender_binary_runs_outside_defender_folders", DllPath = "",
+            HostName = FileName, HostPath = FolderPath, HostCommandLine = ProcessCommandLine,
+            HostParent = InitiatingProcessFileName, AccountName, HostSHA1 = SHA1;
+    union Loads, Runs
+    | summarize Signals = make_set(Signal), DllPaths = make_set(DllPath, 5), CommandLines = make_set(HostCommandLine, 5),
+        FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+        by DeviceId, DeviceName, HostName, HostPath, HostParent, AccountName, HostSHA1

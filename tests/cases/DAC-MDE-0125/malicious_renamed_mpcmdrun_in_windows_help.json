@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool/ ; https://hijacklibs.net/entries/microsoft/built-in/mpclient.html ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "malicious",
+  "variant": "LockBit-style copy of MpCmdRun under C:\\Windows\\Help\\Windows, renamed (SentinelOne; HijackLibs 'optionally renaming')",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T10:01:00Z",
+      "DeviceId": "synthetic-srv02",
+      "DeviceName": "srv02.corp.example",
+      "FileName": "WinUpd.exe",
+      "FolderPath": "C:\\Windows\\Help\\Windows\\WinUpd.exe",
+      "ProcessVersionInfoOriginalFileName": "MpCmdRun.exe",
+      "ProcessCommandLine": "C:\\Windows\\Help\\Windows\\WinUpd.exe",
+      "InitiatingProcessFileName": "powershell.exe",
+      "AccountName": "svc-backup",
+      "SHA1": "0000000000000000000000000000000000000002"
+    }
+  ]
+}

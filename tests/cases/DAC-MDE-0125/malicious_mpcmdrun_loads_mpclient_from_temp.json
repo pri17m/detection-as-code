@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool/ ; https://hijacklibs.net/entries/microsoft/built-in/mpclient.html ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceImageLoadEvents",
+  "label": "malicious",
+  "variant": "Eclipse/Streamer pair: MpCmdRun.exe and MpClient.dll staged together in %TEMP% (report 10.2, 1.2)",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceImageLoadEvents",
+      "Timestamp": "2026-12-02T09:14:03Z",
+      "DeviceId": "synthetic-ws07",
+      "DeviceName": "ws07.edu.example",
+      "FileName": "MpClient.dll",
+      "FolderPath": "C:\\Users\\librarian01\\AppData\\Local\\Temp\\MpClient.dll",
+      "InitiatingProcessFileName": "MpCmdRun.exe",
+      "InitiatingProcessFolderPath": "C:\\Users\\librarian01\\AppData\\Local\\Temp\\MpCmdRun.exe",
+      "InitiatingProcessCommandLine": "MpCmdRun.exe",
+      "InitiatingProcessParentFileName": "explorer.exe",
+      "InitiatingProcessAccountName": "librarian01",
+      "InitiatingProcessSHA1": "0000000000000000000000000000000000000001"
+    }
+  ]
+}

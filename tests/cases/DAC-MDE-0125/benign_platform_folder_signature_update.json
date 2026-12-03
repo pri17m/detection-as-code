@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool/ ; https://hijacklibs.net/entries/microsoft/built-in/mpclient.html ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceImageLoadEvents",
+  "label": "benign",
+  "variant": "MpCmdRun from the Defender platform folder loads its own MpClient.dll",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceImageLoadEvents",
+      "Timestamp": "2026-12-02T03:00:00Z",
+      "DeviceId": "synthetic-ws07",
+      "DeviceName": "ws07.edu.example",
+      "FileName": "MpClient.dll",
+      "FolderPath": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.25100.9-0\\MpClient.dll",
+      "InitiatingProcessFileName": "MpCmdRun.exe",
+      "InitiatingProcessFolderPath": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.25100.9-0\\MpCmdRun.exe",
+      "InitiatingProcessCommandLine": "MpCmdRun.exe -SignatureUpdate -MMPC",
+      "InitiatingProcessParentFileName": "svchost.exe",
+      "InitiatingProcessAccountName": "librarian01",
+      "InitiatingProcessSHA1": "0000000000000000000000000000000000000001"
+    }
+  ]
+}
