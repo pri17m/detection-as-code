@@ -1,0 +1,77 @@
+id: DAC-MDE-0129
+title: 'MDE: GPO ScheduledTasks.xml or an executable written to SYSVOL on a domain controller'
+description: 'Attack phase: lateral movement and impact staging, when the operator pushes the locker to every domain machine
+  through Group Policy. DeviceFileEvents on domain controllers where ScheduledTasks.xml is created or changed under SYSVOL\...\Policies\{GUID}\Machine|User\Preferences\ScheduledTasks\,
+  or an .exe, .dll or .scr lands anywhere in SYSVOL (including the scripts/NETLOGON folder). DFS Replication copies (dfsrs.exe,
+  DfsrPrivate) are dropped so only the DC that took the write alerts; RequestAccountName and RequestSourceIP show who wrote
+  it over SMB (context only). Ransom-ISAC (13.2, section 6): Eclipse creates a GPO, writes GPT.INI and ScheduledTasks.xml
+  (runAs SYSTEM, hidden) to SYSVOL, puts the payload in the scripts share, links the GPO at the domain root and forces Invoke-GPUpdate.
+  GPO name is not used. Splunk (DAC-WIN-0138, DAC-WIN-0139) and CrowdStrike (DAC-CS-0202) already cover this; Defender had
+  nothing. telemetry_validated false.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - defense-impairment
+  - privilege-escalation
+  - execution
+  - persistence
+  techniques:
+  - T1484.001
+  - T1053.005
+severity: high
+false_positives:
+- Admins creating Group Policy Preferences scheduled tasks in GPMC. Each GPP task edit writes ScheduledTasks.xml; confirm
+  with change control. Volume not measured.
+- Software deployment that keeps installers (.exe/.msi wrappers) in NETLOGON or SYSVOL. Allowlist the folder after review.
+references:
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr
+- https://learn.microsoft.com/en-us/powershell/module/grouppolicy/invoke-gpupdate
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table
+- https://attack.mitre.org/techniques/T1484/001/
+- https://attack.mitre.org/techniques/T1053/005/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- ActionType
+- FolderPath
+- FileName
+- SHA1
+- InitiatingProcessFileName
+- InitiatingProcessAccountName
+- RequestAccountName
+- RequestAccountDomain
+- RequestSourceIP
+- RequestProtocol
+tags:
+- behavioural
+- clean-room
+- eclipse-ransomware
+- group-policy
+- sysvol
+- draft
+- parity:DAC-CS-0202
+query:
+  defender: |
+    let Lookback = 1d;
+    DeviceFileEvents
+    | where Timestamp > ago(Lookback)
+    | where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+    | where FolderPath matches regex @"(?i)\\sysvol\\"
+    | where not(FolderPath matches regex @"(?i)\\dfsrprivate\\")
+    // DFS Replication copies every SYSVOL change to the other DCs; keep only the DC where the write landed
+    | where InitiatingProcessFileName !~ "dfsrs.exe"
+    | extend Kind = case(
+        FileName =~ "ScheduledTasks.xml" and FolderPath matches regex @"(?i)\\policies\\\{[0-9a-f-]+\}\\(machine|user)\\preferences\\scheduledtasks\\", "gpp_scheduled_task_written",
+        FileName matches regex @"(?i)\.(exe|dll|scr)$", "executable_written_to_sysvol",
+        "")
+    | where isnotempty(Kind)
+    | project Timestamp, DeviceId, DeviceName, Kind, FolderPath, FileName, SHA1, ActionType, InitiatingProcessFileName,
+        InitiatingProcessAccountName, RequestAccountName, RequestAccountDomain, RequestSourceIP, RequestProtocol
