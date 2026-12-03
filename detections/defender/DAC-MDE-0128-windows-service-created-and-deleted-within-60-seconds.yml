@@ -1,0 +1,98 @@
+id: DAC-MDE-0128
+title: 'MDE: Windows service created and deleted again within 60 seconds on the same host (remote service execution)'
+description: 'Attack phase: lateral movement and execution, when the operator runs a payload on other hosts through a throwaway
+  service. DeviceRegistryEvents on the target: a service ImagePath value is written under ...\Services\<name> and the same
+  service key is deleted 0 to 60 seconds later. Kernel driver paths (.sys, \drivers\) are excluded. ImagePathClass labels
+  ProgramData, user/temp, shell-command and UNC binaries; results group per device and hour. Ransom-ISAC (13.2, section 6):
+  Eclipse services named ECLIPSE plus four letters are ''created, started and deleted in seconds'' with the binary in \\host\C$\ProgramData;
+  Impacket smbexec does the same per command. The name is not used. Existing rules fire on every sc create on the source host
+  (DAC-MDE-0007, DAC-CS-0007) or on PsExec by name (DAC-MDE-0040); none measure service lifetime. telemetry_validated false.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - execution
+  - lateral-movement
+  - persistence
+  - privilege-escalation
+  techniques:
+  - T1569.002
+  - T1021.002
+  - T1543.003
+severity: high
+false_positives:
+- Installers or remote-management tools that register a helper service, run it once and remove it (for example remote inventory
+  agents). Review Writers and ImagePaths; allowlist by image path after review. Volume not measured.
+- 'PsExec-class admin tools: PsExec removes its service at the end of the session, so short sessions under 60 s can alert.
+  That is expected remote execution; confirm the admin.'
+references:
+- https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/
+- https://github.com/fortra/impacket/blob/master/examples/smbexec.py
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-create
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-delete
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/install/hklm-system-currentcontrolset-services-registry-tree
+- https://learn.microsoft.com/en-us/azure/sentinel/normalization-schema-registry-event
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table
+- https://attack.mitre.org/techniques/T1569/002/
+- https://attack.mitre.org/techniques/T1021/002/
+- https://attack.mitre.org/techniques/T1543/003/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- ActionType
+- RegistryKey
+- PreviousRegistryKey
+- RegistryValueName
+- RegistryValueData
+- InitiatingProcessFileName
+- InitiatingProcessAccountName
+tags:
+- behavioural
+- clean-room
+- eclipse-ransomware
+- lateral-movement
+- service-execution
+- smbexec
+- draft
+query:
+  defender: |
+    let Lookback = 1d;
+    let MaxLifetimeSec = 60;
+    let ServiceKey = @"(?i)\\SYSTEM\\(?:CurrentControlSet|ControlSet\d{3})\\Services\\([^\\]+)$";
+    let Created = DeviceRegistryEvents
+        | where Timestamp > ago(Lookback)
+        | where ActionType == "RegistryValueSet" and RegistryValueName =~ "ImagePath"
+        | extend ServiceName = tolower(extract(ServiceKey, 1, RegistryKey))
+        | where isnotempty(ServiceName)
+        // kernel drivers (.sys, \drivers\) are left to driver rules; tools that load a driver briefly would flood this
+        | where not(RegistryValueData matches regex @"(?i)(\.sys""?\s*$|\\drivers\\)")
+        | project DeviceId, DeviceName, ServiceName, CreatedAt = Timestamp, ImagePath = RegistryValueData,
+            Writer = InitiatingProcessFileName, WriterAccount = InitiatingProcessAccountName;
+    let Deleted = DeviceRegistryEvents
+        | where Timestamp > ago(Lookback)
+        | where ActionType == "RegistryKeyDeleted"
+        // for deletions the key can sit in PreviousRegistryKey (Microsoft ASIM parser for Defender)
+        | extend DeletedKey = iff(isnotempty(PreviousRegistryKey), PreviousRegistryKey, RegistryKey)
+        | extend ServiceName = tolower(extract(ServiceKey, 1, DeletedKey))
+        | where isnotempty(ServiceName)
+        | project DeviceId, ServiceName, DeletedAt = Timestamp, Deleter = InitiatingProcessFileName;
+    Created
+    | join kind=inner Deleted on DeviceId, ServiceName
+    | extend LifetimeSec = datetime_diff('second', DeletedAt, CreatedAt)
+    | where LifetimeSec between (0 .. MaxLifetimeSec)
+    | extend ImagePathClass = case(
+        ImagePath matches regex @"(?i)\\programdata\\", "programdata",
+        ImagePath matches regex @"(?i)\\(users|windows\\temp|perflogs)\\", "user_or_temp_path",
+        ImagePath matches regex @"(?i)(%comspec%|cmd(\.exe)?\s+/[a-z]|powershell|pwsh)", "shell_command_line",
+        ImagePath startswith @"\\", "unc_path",
+        "other")
+    | summarize ServiceCount = dcount(ServiceName), Services = make_set(ServiceName, 20), ImagePaths = make_set(ImagePath, 20),
+        Classes = make_set(ImagePathClass), Writers = make_set(Writer, 5), Deleters = make_set(Deleter, 5), MaxLifetime = max(LifetimeSec),
+        FirstCreated = min(CreatedAt), LastDeleted = max(DeletedAt)
+        by DeviceId, DeviceName, bin(CreatedAt, 1h)

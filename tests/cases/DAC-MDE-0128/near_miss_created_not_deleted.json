@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/fortra/impacket/blob/master/examples/smbexec.py ; https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-delete ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table ; https://learn.microsoft.com/en-us/azure/sentinel/normalization-schema-registry-event",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "near_miss",
+  "variant": "Service created and kept (persistence; other rules own this)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T04:00:00Z",
+      "DeviceId": "synthetic-srv05",
+      "DeviceName": "srv05.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\winsvc",
+      "RegistryValueName": "ImagePath",
+      "RegistryValueData": "C:\\ProgramData\\winsvc.exe",
+      "InitiatingProcessFileName": "services.exe",
+      "InitiatingProcessAccountName": "system"
+    }
+  ]
+}

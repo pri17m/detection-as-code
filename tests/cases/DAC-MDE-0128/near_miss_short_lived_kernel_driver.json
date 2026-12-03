@@ -1,0 +1,33 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/fortra/impacket/blob/master/examples/smbexec.py ; https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-delete ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table ; https://learn.microsoft.com/en-us/azure/sentinel/normalization-schema-registry-event",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "near_miss",
+  "variant": "Diagnostic tool loads a driver service for 3 s (driver excluded)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T03:00:00Z",
+      "DeviceId": "synthetic-srv05",
+      "DeviceName": "srv05.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\PROCEXP152",
+      "RegistryValueName": "ImagePath",
+      "RegistryValueData": "\\??\\C:\\Windows\\system32\\Drivers\\PROCEXP152.SYS",
+      "InitiatingProcessFileName": "services.exe",
+      "InitiatingProcessAccountName": "system"
+    },
+    {
+      "Timestamp": "2026-12-02T03:00:03Z",
+      "DeviceId": "synthetic-srv05",
+      "DeviceName": "srv05.corp.example",
+      "ActionType": "RegistryKeyDeleted",
+      "RegistryKey": "",
+      "PreviousRegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\PROCEXP152",
+      "InitiatingProcessFileName": "services.exe",
+      "InitiatingProcessAccountName": "system"
+    }
+  ]
+}

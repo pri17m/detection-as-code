@@ -1,0 +1,33 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://github.com/fortra/impacket/blob/master/examples/smbexec.py ; https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-delete ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceregistryevents-table ; https://learn.microsoft.com/en-us/azure/sentinel/normalization-schema-registry-event",
+  "platform": "defender",
+  "table": "DeviceRegistryEvents",
+  "label": "malicious",
+  "variant": "Impacket smbexec: service per command with a %COMSPEC% binary path, deleted right after start",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-02T01:10:00Z",
+      "DeviceId": "synthetic-srv05",
+      "DeviceName": "srv05.corp.example",
+      "ActionType": "RegistryValueSet",
+      "RegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\BTOBTO",
+      "RegistryValueName": "ImagePath",
+      "RegistryValueData": "%COMSPEC% /Q /c echo whoami ^> \\\\127.0.0.1\\C$\\__output 2^>^&1 > %SYSTEMROOT%\\qXbTzKpa.bat & %COMSPEC% /Q /c %SYSTEMROOT%\\qXbTzKpa.bat & del %SYSTEMROOT%\\qXbTzKpa.bat",
+      "InitiatingProcessFileName": "services.exe",
+      "InitiatingProcessAccountName": "system"
+    },
+    {
+      "Timestamp": "2026-12-02T01:10:01Z",
+      "DeviceId": "synthetic-srv05",
+      "DeviceName": "srv05.corp.example",
+      "ActionType": "RegistryKeyDeleted",
+      "RegistryKey": "",
+      "PreviousRegistryKey": "HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Services\\BTOBTO",
+      "InitiatingProcessFileName": "services.exe",
+      "InitiatingProcessAccountName": "system"
+    }
+  ]
+}
