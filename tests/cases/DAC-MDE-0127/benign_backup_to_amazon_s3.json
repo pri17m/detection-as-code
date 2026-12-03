@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://ransom-isac.org/blog/eclipse-ransomware-an-affiliates-directory/ ; https://docs.wasabi.com/docs/how-do-i-use-aws-cli-with-wasabi ; https://docs.aws.amazon.com/sdkref/latest/guide/feature-ss-endpoints.html ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+  "platform": "defender",
+  "table": "DeviceNetworkEvents",
+  "label": "benign",
+  "variant": "Nightly backup to an Amazon S3 bucket",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T02:00:00Z",
+      "DeviceId": "synthetic-fs02",
+      "DeviceName": "fs02.corp.example",
+      "FileName": "aws.exe",
+      "FolderPath": "C:\\Program Files\\Amazon\\AWSCLIV2\\aws.exe",
+      "ProcessCommandLine": "aws.exe s3 sync D:\\Backups s3://corp-backups-prod/daily/",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe /c backup.cmd",
+      "InitiatingProcessParentFileName": "svchost.exe",
+      "AccountName": "system"
+    },
+    {
+      "_table": "DeviceNetworkEvents",
+      "Timestamp": "2026-12-02T02:00:01Z",
+      "DeviceId": "synthetic-fs02",
+      "DeviceName": "fs02.corp.example",
+      "ActionType": "ConnectionSuccess",
+      "RemoteUrl": "corp-backups-prod.s3.us-east-1.amazonaws.com",
+      "RemotePort": 443,
+      "InitiatingProcessFileName": "aws.exe",
+      "InitiatingProcessCommandLine": "aws.exe s3 sync D:\\Backups s3://corp-backups-prod/daily/",
+      "InitiatingProcessParentFileName": "powershell.exe",
+      "InitiatingProcessAccountName": "system"
+    }
+  ]
+}
