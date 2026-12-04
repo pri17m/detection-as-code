@@ -1,0 +1,81 @@
+{
+  "synthetic": true,
+  "source": "synthetic, raw azure:monitor:aad shape copied from splunk/attack_data payloads (field names only): https://github.com/splunk/attack_data/tree/master/datasets/attack_techniques/T1528/device_code_authentication ; https://github.com/splunk/attack_data/tree/master/datasets/attack_techniques/T1098.005/azure_ad_suspicious_device_registration ; https://www.huntress.com/blog/device-code-phishing-m365-registrations",
+  "platform": "splunk",
+  "sourcetype": "azure:monitor:aad",
+  "label": "near_miss",
+  "variant": "device-code sign-in then registration by the same user 90 minutes later",
+  "expect_alert": false,
+  "expected": "expect 0 rows",
+  "result": "not run as a repo test (no Splunk runner in CI). Ingested once into a local Splunk 9.4.1 test instance; see REVIEW.md for the observed result",
+  "events": [
+    {
+      "time": "2026-12-01T04:00:00.0000000Z",
+      "resourceId": "/tenants/00000000-0000-4000-8000-0000000000aa/providers/Microsoft.aadiam",
+      "operationName": "Sign-in activity",
+      "operationVersion": "1.0",
+      "category": "SignInLogs",
+      "tenantId": "00000000-0000-4000-8000-0000000000aa",
+      "resultType": "0",
+      "callerIpAddress": "198.51.100.11",
+      "properties": {
+        "createdDateTime": "2026-12-01T04:00:00.0000000Z",
+        "userId": "cccccccc-0000-4000-8000-000000000003",
+        "userPrincipalName": "user.c@example.com",
+        "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+        "appDisplayName": "Microsoft Office",
+        "ipAddress": "198.51.100.11",
+        "status": {
+          "errorCode": 0
+        },
+        "isInteractive": true,
+        "authenticationProtocol": "deviceCode",
+        "userAgent": "Mozilla/5.0 (synthetic)"
+      }
+    },
+    {
+      "time": "2026-12-01T05:30:00.0000000Z",
+      "resourceId": "/tenants/00000000-0000-4000-8000-0000000000aa/providers/Microsoft.aadiam",
+      "operationName": "Register device",
+      "operationVersion": "1.0",
+      "category": "AuditLogs",
+      "tenantId": "00000000-0000-4000-8000-0000000000aa",
+      "callerIpAddress": "203.0.113.52",
+      "properties": {
+        "category": "Device",
+        "result": "success",
+        "activityDisplayName": "Register device",
+        "loggedByService": "Device Registration Service",
+        "operationType": "Add",
+        "userAgent": "Dsreg/10.0 (Windows 10.0.19041.928)",
+        "initiatedBy": {
+          "user": {
+            "id": "cccccccc-0000-4000-8000-000000000003",
+            "displayName": null,
+            "userPrincipalName": "user.c@example.com",
+            "ipAddress": "203.0.113.52",
+            "roles": []
+          }
+        },
+        "targetResources": [
+          {
+            "id": null,
+            "displayName": "DESKTOP-SYNTHC01",
+            "type": "Device",
+            "modifiedProperties": []
+          }
+        ],
+        "additionalDetails": [
+          {
+            "key": "Device Trust Type",
+            "value": "Azure AD join"
+          },
+          {
+            "key": "Device OS",
+            "value": "Windows"
+          }
+        ]
+      }
+    }
+  ]
+}

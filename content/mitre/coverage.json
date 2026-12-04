@@ -8,7 +8,7 @@
       "crowdstrike": 172,
       "defender": 109,
       "google_secops": 83,
-      "splunk": 657
+      "splunk": 658
     }
   },
   "techniques": {
@@ -733,6 +733,7 @@
     "T1098.005": [
       "DAC-ENTRA-0029",
       "DAC-ENTRA-0030",
+      "DAC-ENTRA-0041",
       "DAC-MDE-0084",
       "DAC-MDE-0131",
       "DAC-OKTA-0011"
@@ -1157,6 +1158,7 @@
     "T1528": [
       "DAC-CLD-0004",
       "DAC-ENTRA-0011",
+      "DAC-ENTRA-0041",
       "DAC-GH-0009",
       "DAC-GH-0010",
       "DAC-MDE-0055",
