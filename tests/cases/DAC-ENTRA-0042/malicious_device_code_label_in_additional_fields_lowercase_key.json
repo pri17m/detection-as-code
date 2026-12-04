@@ -1,0 +1,98 @@
+{
+  "synthetic": true,
+  "source": "synthetic UDM-shaped events; field placement from Google SecOps parser docs (AZURE_AD, AZURE_AD_AUDIT), not from real UDM output: https://cloud.google.com/chronicle/docs/ingestion/default-parsers/azure-ad ; https://cloud.google.com/chronicle/docs/ingestion/default-parsers/azure-ad-audit ; https://www.huntress.com/blog/device-code-phishing-m365-registrations",
+  "platform": "google_secops",
+  "log_types": [
+    "AZURE_AD",
+    "AZURE_AD_AUDIT"
+  ],
+  "label": "malicious",
+  "variant": "device-code label in additional.fields with a lower-case key 'authenticationprotocol'; registration 12 min later",
+  "expect_alert": true,
+  "result": "not run in Google SecOps (no tenant, no YARA-L runner in CI). Checked only with a throwaway Python mirror of the rule logic; see REVIEW.md",
+  "events": [
+    {
+      "metadata": {
+        "log_type": "AZURE_AD",
+        "event_type": "USER_LOGIN",
+        "product_event_type": "Sign-in activity",
+        "event_timestamp": {
+          "seconds": 1796095800
+        },
+        "_iso": "2026-12-01T03:30:00Z"
+      },
+      "principal": {
+        "ip": [
+          "198.51.100.11"
+        ],
+        "user": {
+          "product_object_id": "29d9ed98-a469-4536-ade2-f981bc1d605e",
+          "userid": "user.b@example.com"
+        }
+      },
+      "target": {
+        "user": {
+          "product_object_id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "userid": "user.b@example.com",
+          "email_addresses": [
+            "user.b@example.com"
+          ]
+        },
+        "application": "Microsoft Authentication Broker"
+      },
+      "security_result": [
+        {
+          "action": [
+            "ALLOW"
+          ]
+        }
+      ],
+      "additional": {
+        "fields": [
+          {
+            "key": "authenticationprotocol",
+            "value": {
+              "string_value": "deviceCode"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "log_type": "AZURE_AD_AUDIT",
+        "event_type": "USER_RESOURCE_CREATION",
+        "product_event_type": "Register device",
+        "event_timestamp": {
+          "seconds": 1796096520
+        },
+        "_iso": "2026-12-01T03:42:00Z"
+      },
+      "principal": {
+        "ip": [
+          "203.0.113.51"
+        ],
+        "user": {
+          "product_object_id": "bbbbbbbb-0000-4000-8000-000000000002",
+          "userid": "user.b@example.com",
+          "email_addresses": [
+            "user.b@example.com"
+          ]
+        }
+      },
+      "target": {
+        "resource": {
+          "name": "DESKTOP-SYNTHB01"
+        }
+      },
+      "security_result": [
+        {
+          "action": [
+            "ALLOW"
+          ]
+        }
+      ],
+      "_note": "metadata.event_type for Register device is UNVERIFIED and not used by the rule"
+    }
+  ]
+}

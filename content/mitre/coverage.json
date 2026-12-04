@@ -1,13 +1,13 @@
 {
   "summary": {
-    "detections_total": 939,
-    "detections_with_mitre": 939,
+    "detections_total": 940,
+    "detections_with_mitre": 940,
     "detections_with_mitre_percent": 100.0,
     "unique_techniques": 226,
     "platform_counts": {
       "crowdstrike": 172,
       "defender": 109,
-      "google_secops": 83,
+      "google_secops": 84,
       "splunk": 658
     }
   },
@@ -734,6 +734,7 @@
       "DAC-ENTRA-0029",
       "DAC-ENTRA-0030",
       "DAC-ENTRA-0041",
+      "DAC-ENTRA-0042",
       "DAC-MDE-0084",
       "DAC-MDE-0131",
       "DAC-OKTA-0011"
@@ -1159,6 +1160,7 @@
       "DAC-CLD-0004",
       "DAC-ENTRA-0011",
       "DAC-ENTRA-0041",
+      "DAC-ENTRA-0042",
       "DAC-GH-0009",
       "DAC-GH-0010",
       "DAC-MDE-0055",
