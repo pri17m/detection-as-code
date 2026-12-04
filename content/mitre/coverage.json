@@ -1,7 +1,7 @@
 {
   "summary": {
-    "detections_total": 938,
-    "detections_with_mitre": 938,
+    "detections_total": 939,
+    "detections_with_mitre": 939,
     "detections_with_mitre_percent": 100.0,
     "unique_techniques": 226,
     "platform_counts": {
