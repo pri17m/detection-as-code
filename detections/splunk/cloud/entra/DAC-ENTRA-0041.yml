@@ -1,0 +1,70 @@
+id: DAC-ENTRA-0041
+title: 'Entra: Device-code sign-in followed by Register device by the same user within 60 minutes'
+description: "Attack plane: identity (Entra ID). There is no endpoint visibility of the rogue device: it is registered from the attacker's own machine or script, so no EDR sensor sees it, and the only record is in Entra sign-in and audit logs. Attack phase: post-phish token redemption to persistence through device registration. Splunk companion of DAC-MDE-0131 (PR #169). Sequence on sourcetype azure:monitor:aad (Splunk Add-on for Microsoft Cloud Services, Event Hub input): a successful sign-in (category SignInLogs or NonInteractiveUserSignInLogs, properties.authenticationProtocol=deviceCode, properties.status.errorCode=0), then a successful AuditLogs Register device (properties.result=success) whose properties.initiatedBy.user.id equals the sign-in properties.userId (lowercased GUID), 0 to 60 minutes later. Joined on the user GUID, not the IP; ip_changed is context only. The Microsoft Authentication Broker appId is an optional tightener in a comment. Field names come from the raw splunk/attack_data payloads T1528/device_code_authentication and T1098.005/azure_ad_suspicious_device_registration. Each half was matched against those payloads in a local Splunk 9.4.1; the two payloads are different tenants and users, so the joined sequence was only exercised on synthetic events. Untested against live-tenant data; telemetry_validated false. azure:monitor:aad is not on config/sourcetype_map.yaml and CI validate does not check non-Windows sourcetypes."
+author: DaC
+status: experimental
+platforms:
+- splunk
+sourcetypes:
+- azure:monitor:aad
+mitre:
+  tactics:
+  - credential-access
+  - persistence
+  techniques:
+  - T1528
+  - T1098.005
+severity: high
+false_positives:
+- Legitimate device-code users (Azure CLI and other CLI tools, kiosks, Teams Rooms or other shared devices) who also join or register a device within the hour.
+- IT or helpdesk provisioning where the same account does a device-code sign-in and registers or joins a device.
+- New or green-field tenants, where most users are enrolling a first device.
+- Rates are not measured; the 60-minute window is an unmeasured starting point.
+references:
+- https://www.huntress.com/blog/device-code-phishing-m365-registrations
+- https://github.com/dirkjanm/ROADtools/blob/792708365789be4e6f58db65c3f90701159fd0ea/roadlib/roadtools/roadlib/deviceauth.py
+- https://github.com/splunk/attack_data/tree/master/datasets/attack_techniques/T1528/device_code_authentication
+- https://github.com/splunk/attack_data/tree/master/datasets/attack_techniques/T1098.005/azure_ad_suspicious_device_registration
+- https://splunk.github.io/splunk-add-on-for-microsoft-cloud-services/Sourcetypes/
+- https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs
+- https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities
+- https://attack.mitre.org/techniques/T1528/
+- https://attack.mitre.org/techniques/T1098/005/
+telemetry_validated: false
+required_fields:
+- category
+- operationName
+- properties.authenticationProtocol
+- properties.status.errorCode
+- properties.userId
+- properties.ipAddress
+- properties.appId
+- properties.appDisplayName
+- properties.result
+- properties.initiatedBy.user.id
+- properties.initiatedBy.user.userPrincipalName
+- properties.initiatedBy.user.ipAddress
+- properties.targetResources{}.displayName
+- properties.userAgent
+tags:
+- behavioural
+- clean-room
+- entra
+- device-code
+- identity-plane
+query:
+  splunk: |
+    sourcetype="azure:monitor:aad" ((category IN ("SignInLogs", "NonInteractiveUserSignInLogs") properties.authenticationProtocol="deviceCode" properties.status.errorCode=0) OR (category="AuditLogs" operationName="Register device" properties.result="success"))
+    ``` Optional tightener (tuning): add properties.appId="29d9ed98-a469-4536-ade2-f981bc1d605e" (Microsoft Authentication Broker) to the device-code clause ```
+    | eval stage=if(category="AuditLogs", "register", "devicecode")
+    | eval user_guid=lower(if(stage="register", 'properties.initiatedBy.user.id', 'properties.userId'))
+    | where isnotnull(user_guid) AND user_guid!="" AND user_guid!="null"
+    | eval stage_order=if(stage="devicecode", 0, 1)
+    | eval dc_time=if(stage="devicecode", _time, null()), dc_ip=if(stage="devicecode", 'properties.ipAddress', null()), dc_app=if(stage="devicecode", 'properties.appDisplayName', null()), dc_app_id=if(stage="devicecode", 'properties.appId', null()), dc_category=if(stage="devicecode", category, null())
+    | sort 0 user_guid _time stage_order
+    | streamstats last(dc_time) as last_dc_time last(dc_ip) as device_code_ip last(dc_app) as device_code_app last(dc_app_id) as device_code_app_id last(dc_category) as device_code_category by user_guid
+    | where stage="register" AND isnotnull(last_dc_time) AND _time>=last_dc_time AND _time-last_dc_time<=3600
+    | eval user='properties.initiatedBy.user.userPrincipalName', register_ip='properties.initiatedBy.user.ipAddress', device_name=mvindex('properties.targetResources{}.displayName', 0), register_user_agent='properties.userAgent'
+    | eval ip_changed=case(isnull(register_ip) OR register_ip="", "unknown", register_ip!=device_code_ip, "true", true(), "false")
+    | eval minutes_device_code_to_register=round((_time-last_dc_time)/60, 1), device_code_time=strftime(last_dc_time, "%Y-%m-%dT%H:%M:%S%z")
+    | table _time, user, user_guid, device_name, register_ip, register_user_agent, device_code_time, device_code_ip, device_code_category, device_code_app, device_code_app_id, ip_changed, minutes_device_code_to_register
