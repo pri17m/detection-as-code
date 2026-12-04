@@ -1,0 +1,90 @@
+id: DAC-MDE-0131
+title: Device-code sign-in followed by a device registration by the same user within 60 minutes
+description: >-
+  Attack phase: post-phish token redemption to persistence through device registration. Sequence in Entra logs
+  (Sentinel / Log Analytics): a successful sign-in with AuthenticationProtocol deviceCode in SigninLogs or
+  AADNonInteractiveUserSignInLogs, then a successful AuditLogs 'Register device' initiated by the same user ID
+  within 60 minutes. Huntress (3 Dec 2026) describes this chain: a victim approves a device-code prompt, the actor
+  redeems the token against the Device Registration Service, registers an Entra-joined device and uses the resulting
+  primary refresh token, which survives a password reset until the device is deleted. The join is on the user, not on
+  the IP, because Huntress shows the registration coming from a different IP than the phished sign-in; an IpChanged
+  flag is kept as context only. The Microsoft Authentication Broker AppId (29d9ed98-a469-4536-ade2-f981bc1d605e,
+  the client ROADtools uses for device registration) is an optional tightener, left commented in the query.
+  Behavioural: it does not depend on the device name, the Windows build or the user agent, all of which the
+  attacker can change. UNTESTED against live-tenant data; telemetry_validated false. FP rates are not measured.
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- sentinel:SigninLogs
+- sentinel:AADNonInteractiveUserSignInLogs
+- sentinel:AuditLogs
+mitre:
+  tactics:
+  - credential-access
+  - persistence
+  techniques:
+  - T1528
+  - T1098.005
+severity: high
+false_positives:
+- Legitimate device-code users (Azure CLI and other CLI tools, kiosks, Teams Rooms or other shared devices) who also join or register a device within the hour. Check whether the device-code app and the registered device match what the user normally uses.
+- IT or helpdesk provisioning where the same account does a device-code sign-in and registers or joins a device.
+- New or green-field tenants, where almost every user is enrolling a first device and baselines do not exist yet.
+- Rates are not measured; the 60-minute window is an unmeasured starting point.
+references:
+- https://www.huntress.com/blog/device-code-phishing-m365-registrations
+- https://github.com/dirkjanm/ROADtools/blob/792708365789be4e6f58db65c3f90701159fd0ea/roadlib/roadtools/roadlib/deviceauth.py
+- https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs
+- https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs
+- https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs
+- https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities
+- https://attack.mitre.org/techniques/T1528/
+- https://attack.mitre.org/techniques/T1098/005/
+telemetry_validated: false
+required_fields:
+- TimeGenerated
+- UserId
+- UserPrincipalName
+- AuthenticationProtocol
+- ResultType
+- IPAddress
+- AppId
+- AppDisplayName
+- UserAgent
+- Location
+- OperationName
+- Result
+- InitiatedBy
+- TargetResources
+tags:
+- behavioural
+- clean-room
+- entra
+- device-code
+query:
+  defender: |
+    let Lookback = 1d;
+    let Window = 60m;
+    let DeviceCodeSignIns = union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(Lookback + Window)
+    | where AuthenticationProtocol =~ "deviceCode"
+    | where tostring(ResultType) == "0"
+    // Optional tightener (tuning, not required): only device codes redeemed through the Microsoft Authentication Broker
+    // | where AppId == "29d9ed98-a469-4536-ade2-f981bc1d605e"
+    | where isnotempty(UserId)
+    | project DeviceCodeTime = TimeGenerated, UserId, UserPrincipalName, DeviceCodeIP = IPAddress, DeviceCodeApp = AppDisplayName, DeviceCodeAppId = AppId, DeviceCodeUserAgent = UserAgent, DeviceCodeCountry = Location;
+    AuditLogs
+    | where TimeGenerated > ago(Lookback)
+    | where OperationName == "Register device"
+    | where Result =~ "success"
+    | extend UserId = tostring(InitiatedBy.user.id), RegisterIP = tostring(InitiatedBy.user.ipAddress), DeviceName = tostring(TargetResources[0].displayName)
+    | where isnotempty(UserId)
+    | project RegisterTime = TimeGenerated, UserId, RegisterIP, DeviceName
+    | join kind=inner DeviceCodeSignIns on UserId
+    | where RegisterTime between (DeviceCodeTime .. DeviceCodeTime + Window)
+    | summarize FirstDeviceCode = min(DeviceCodeTime), UserPrincipalName = take_any(UserPrincipalName), DeviceCodeIPs = make_set(DeviceCodeIP, 10), DeviceCodeApps = make_set(DeviceCodeApp, 10), DeviceCodeAppIds = make_set(DeviceCodeAppId, 10), DeviceCodeUserAgents = make_set(DeviceCodeUserAgent, 5), DeviceCodeCountries = make_set(DeviceCodeCountry, 5) by RegisterTime, UserId, RegisterIP, DeviceName
+    | extend IpChanged = iff(isempty(RegisterIP), bool(null), not(set_has_element(DeviceCodeIPs, RegisterIP)))
+    | extend MinutesDeviceCodeToRegister = datetime_diff('minute', RegisterTime, FirstDeviceCode)
+    | order by RegisterTime desc

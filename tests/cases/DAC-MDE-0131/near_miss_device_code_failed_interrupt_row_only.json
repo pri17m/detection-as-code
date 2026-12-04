@@ -1,0 +1,60 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://www.huntress.com/blog/device-code-phishing-m365-registrations ; https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs ; https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs ; https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs ; https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+  "platform": "defender",
+  "tables": [
+    "SigninLogs",
+    "AADNonInteractiveUserSignInLogs",
+    "AuditLogs"
+  ],
+  "label": "near_miss",
+  "variant": "only a non-success (ResultType 50199, CmsiInterrupt) device-code row, then Register device 4 minutes later: no alert by design (known recall gap, see REVIEW.md)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: {}",
+  "events": [
+    {
+      "_table": "SigninLogs",
+      "TimeGenerated": "2026-12-01T02:30:00Z",
+      "UserId": "11111111-1111-4111-8111-111111111111",
+      "UserPrincipalName": "user1@example.com",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "50199",
+      "IPAddress": "198.51.100.10",
+      "AppId": "29d9ed98-a469-4536-ade2-f981bc1d605e",
+      "AppDisplayName": "Microsoft Authentication Broker",
+      "UserAgent": "Mozilla/5.0 (synthetic)",
+      "Location": "US",
+      "IsInteractive": true
+    },
+    {
+      "_table": "AuditLogs",
+      "TimeGenerated": "2026-12-01T02:34:00Z",
+      "OperationName": "Register device",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "userPrincipalName": "user1@example.com",
+          "ipAddress": "203.0.113.50"
+        }
+      },
+      "TargetResources": [
+        {
+          "displayName": "DESKTOP-SYNTH005",
+          "type": "Device",
+          "modifiedProperties": []
+        }
+      ],
+      "AdditionalDetails": [
+        {
+          "key": "Device Trust Type",
+          "value": "Azure AD join"
+        },
+        {
+          "key": "Device OS",
+          "value": "Windows"
+        }
+      ]
+    }
+  ]
+}
