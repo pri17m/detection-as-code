@@ -1,0 +1,60 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://www.huntress.com/blog/device-code-phishing-m365-registrations ; https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs ; https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs ; https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs ; https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+  "platform": "defender",
+  "tables": [
+    "SigninLogs",
+    "AADNonInteractiveUserSignInLogs",
+    "AuditLogs"
+  ],
+  "label": "benign",
+  "variant": "normal user join: oAuth2 sign-in then Register device; no device-code sign-in at all",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo). Python mirror of the rule logic applied to these events: {}",
+  "events": [
+    {
+      "_table": "SigninLogs",
+      "TimeGenerated": "2026-12-01T10:00:00Z",
+      "UserId": "22222222-2222-4222-8222-222222222222",
+      "UserPrincipalName": "user2@example.com",
+      "AuthenticationProtocol": "oAuth2",
+      "ResultType": "0",
+      "IPAddress": "192.0.2.20",
+      "AppId": "29d9ed98-a469-4536-ade2-f981bc1d605e",
+      "AppDisplayName": "Microsoft Authentication Broker",
+      "UserAgent": "Dsreg/10.0 (Windows 10.0.22631.0) (synthetic)",
+      "Location": "US",
+      "IsInteractive": true
+    },
+    {
+      "_table": "AuditLogs",
+      "TimeGenerated": "2026-12-01T10:02:00Z",
+      "OperationName": "Register device",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "userPrincipalName": "user2@example.com",
+          "ipAddress": "192.0.2.20"
+        }
+      },
+      "TargetResources": [
+        {
+          "displayName": "CONTOSO-LAPTOP-07",
+          "type": "Device",
+          "modifiedProperties": []
+        }
+      ],
+      "AdditionalDetails": [
+        {
+          "key": "Device Trust Type",
+          "value": "Azure AD join"
+        },
+        {
+          "key": "Device OS",
+          "value": "Windows"
+        }
+      ]
+    }
+  ]
+}
