@@ -2,7 +2,7 @@
 
 Detections that support Google SecOps list `google_secops` in `platforms` and carry YARA-L 2.0 in `query.google_secops`.
 
-Right now every one of them was converted from the rule's SPL by [RuleBridge](https://github.com/pri17m/rulebridge), not written by hand. Each converted rule records where the query came from in `conversions.google_secops`:
+Most of them were converted from the rule's SPL by [RuleBridge](https://github.com/pri17m/rulebridge). Hand-written YARA-L rules (for example DAC-ENTRA-0042) set `written_by = "hand"` in `meta`, have no `conversions` block, and are reviewed like any other new rule. Each converted rule records where the query came from in `conversions.google_secops`:
 
 ```yaml
 conversions:

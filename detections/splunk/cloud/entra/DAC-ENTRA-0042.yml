@@ -1,0 +1,112 @@
+id: DAC-ENTRA-0042
+title: 'Entra (SecOps): Device-code sign-in followed by Register device by the same user within 60 minutes'
+description: 'Attack plane: identity (Entra ID). There is no endpoint visibility of the rogue device: it is registered from the attacker''s own machine or script, so no EDR sensor sees it, and the only record is in Entra sign-in and audit logs. Google SecOps (YARA-L 2.0) companion of DAC-MDE-0131 (PR #169) and DAC-ENTRA-0041 (Splunk, PR #170). Hand-written, not converted by RuleBridge, so there is no conversions block. Leg 1: AZURE_AD USER_LOGIN with security_result.action ALLOW and an authenticationProtocol label equal to deviceCode (the parser keeps it only as a key/value label in additional.fields or security_result.detection_fields; key name unverified, matched case-insensitively). Leg 2: AZURE_AD_AUDIT with metadata.product_event_type ''Register device'' and action ALLOW. Join on the lowercased user object ID, which the Google parsers put in different places: target.user.product_object_id on sign-ins (properties.userId) and principal.user.product_object_id on audit (initiatedBy.user.id). The sign-in must be at or before the registration, within a 1h match window. Not compiled or run in a SecOps tenant; telemetry_validated false.'
+author: DaC
+status: experimental
+platforms:
+- google_secops
+sourcetypes:
+- AZURE_AD
+- AZURE_AD_AUDIT
+mitre:
+  tactics:
+  - credential-access
+  - persistence
+  techniques:
+  - T1528
+  - T1098.005
+severity: high
+false_positives:
+- Legitimate device-code users (Azure CLI and other CLI tools, kiosks, Teams Rooms or other shared devices) who also join or register a device within the hour.
+- IT or helpdesk provisioning where the same account does a device-code sign-in and registers or joins a device.
+- New or green-field tenants, where most users are enrolling a first device.
+- Rates are not measured; the 60-minute window is an unmeasured starting point.
+references:
+- https://www.huntress.com/blog/device-code-phishing-m365-registrations
+- https://github.com/dirkjanm/ROADtools/blob/792708365789be4e6f58db65c3f90701159fd0ea/roadlib/roadtools/roadlib/deviceauth.py
+- https://cloud.google.com/chronicle/docs/ingestion/default-parsers/azure-ad
+- https://cloud.google.com/chronicle/docs/ingestion/default-parsers/azure-ad-audit
+- https://docs.cloud.google.com/chronicle/docs/yara-l/expressions
+- https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs
+- https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities
+- https://attack.mitre.org/techniques/T1528/
+- https://attack.mitre.org/techniques/T1098/005/
+telemetry_validated: false
+required_fields:
+- metadata.log_type
+- metadata.event_type
+- metadata.product_event_type
+- metadata.event_timestamp
+- security_result.action
+- additional.fields
+- security_result.detection_fields
+- target.user.product_object_id
+- principal.user.product_object_id
+- principal.user.userid
+- principal.user.email_addresses
+- principal.ip
+- target.application
+tags:
+- behavioural
+- clean-room
+- entra
+- device-code
+- identity-plane
+- hand-written-yaral
+query:
+  google_secops: |
+    rule dac_entra_0042_device_code_signin_then_register_device {
+      meta:
+        author = "DaC"
+        description = "Identity-plane (Entra ID) only; no endpoint visibility of the rogue device. Successful device-code sign-in (AZURE_AD) then a successful Register device (AZURE_AD_AUDIT) initiated by the same user object ID within 60 minutes."
+        severity = "High"
+        rule_id = "DAC-ENTRA-0042"
+        source_language = "yaral"
+        written_by = "hand"
+        mitre_attack_tactic = "Credential Access, Persistence"
+        mitre_attack_technique = "T1528, T1098.005"
+        reference = "https://www.huntress.com/blog/device-code-phishing-m365-registrations"
+
+      events:
+        // Leg 1: successful device-code sign-in (interactive or non-interactive)
+        $s.metadata.log_type = "AZURE_AD"
+        $s.metadata.event_type = "USER_LOGIN"
+        $s.security_result.action = "ALLOW"
+        // The parser keeps authenticationProtocol only as a key/value label, in additional.fields or
+        // security_result.detection_fields. The exact key name is UNVERIFIED, so the key is matched case-insensitively.
+        (
+          ($s.additional.fields.key = /^authenticationprotocol$/ nocase and $s.additional.fields.value.string_value = "deviceCode" nocase)
+          or
+          ($s.security_result.detection_fields.key = /^authenticationprotocol$/ nocase and $s.security_result.detection_fields.value = "deviceCode" nocase)
+        )
+        // Optional tightener (tuning, not required): Microsoft Authentication Broker client
+        // $s.principal.user.product_object_id = "29d9ed98-a469-4536-ade2-f981bc1d605e"   // parser doc maps properties.appId here; not seen on real UDM
+        // On AZURE_AD sign-ins properties.userId maps to target.user.product_object_id (principal.user.product_object_id holds appId).
+        $user_guid = strings.to_lower($s.target.user.product_object_id)
+
+        // Leg 2: successful Register device, initiated by a user
+        $r.metadata.log_type = "AZURE_AD_AUDIT"
+        $r.metadata.product_event_type = "Register device"
+        $r.security_result.action = "ALLOW"
+        // On AZURE_AD_AUDIT initiatedBy.user.id maps to principal.user.product_object_id.
+        $user_guid = strings.to_lower($r.principal.user.product_object_id)
+
+        $user_guid != ""
+        $s.metadata.event_timestamp.seconds <= $r.metadata.event_timestamp.seconds
+
+      match:
+        $user_guid over 1h
+
+      outcome:
+        $risk_score = max(70)
+        $user_upn = array_distinct($r.principal.user.userid)
+        $user_emails = array_distinct($r.principal.user.email_addresses)
+        $device_code_ips = array_distinct($s.principal.ip)
+        $register_ips = array_distinct($r.principal.ip)
+        $device_code_apps = array_distinct($s.target.application)
+        $first_device_code = min($s.metadata.event_timestamp.seconds)
+        $first_register = min($r.metadata.event_timestamp.seconds)
+
+      condition:
+        $s and $r
+    }
