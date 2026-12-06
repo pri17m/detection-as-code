@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/industry-map.schema.json",
+  "title": "Product-to-industry map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kev_catalog_version", "kev_catalog_url", "vocabulary", "products"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kev_catalog_version": {"type": "string", "pattern": "^\\d{4}\\.\\d{2}\\.\\d{2}$"},
+    "kev_catalog_url": {"type": "string", "pattern": "^https://"},
+    "generated_from": {"type": "string"},
+    "vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["industries", "data_categories", "statuses", "source_kinds"],
+      "properties": {
+        "industries": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["name", "naics"], "properties": {"name": {"type": "string", "minLength": 3}, "naics": {"type": ["string", "null"]}}}},
+        "data_categories": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+        "statuses": {"type": "array", "items": {"type": "string"}},
+        "source_kinds": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "products": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "vendor", "product", "kev_vendor_project", "kev_product", "source_kind", "cves", "aliases", "references", "industries", "data_at_risk", "deployment_prevalence", "status", "last_reviewed"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "vendor": {"type": "string", "minLength": 2},
+          "product": {"type": "string", "minLength": 2},
+          "kev_vendor_project": {"type": ["string", "null"]},
+          "kev_product": {"type": ["string", "null"]},
+          "source_kind": {"enum": ["kev", "exploited_not_in_kev"]},
+          "cves": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^CVE-\\d{4}-\\d{4,}$"}},
+          "aliases": {"type": "array", "items": {"type": "string"}},
+          "references": {"type": "array", "items": {"type": "string", "pattern": "^https://"}},
+          "industries": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "object", "additionalProperties": false, "required": ["name", "source_url", "evidence_note"],
+              "properties": {"name": {"type": "string"}, "source_url": {"type": ["string", "null"], "pattern": "^https://"}, "evidence_note": {"type": "string", "minLength": 10}}}
+          },
+          "data_at_risk": {
+            "type": "array",
+            "items": {"type": "object", "additionalProperties": false, "required": ["category", "source_url", "evidence_note"],
+              "properties": {"category": {"type": "string"}, "source_url": {"type": "string", "pattern": "^https://"}, "evidence_note": {"type": "string", "minLength": 10}}}
+          },
+          "deployment_prevalence": {"const": "not measured"},
+          "status": {"enum": ["mapped", "partial", "unclassified"]},
+          "last_reviewed": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  }
+}

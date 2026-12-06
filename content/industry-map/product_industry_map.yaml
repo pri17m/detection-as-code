@@ -1,0 +1,977 @@
+# Product-to-industry map (first version). Schema: schemas/industry-map.schema.json. Docs: content/industry-map/README.md
+schema_version: 1
+kev_catalog_version: 2026.12.04
+kev_catalog_url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+generated_from: public sources only; see README.md in this folder
+vocabulary:
+  industries:
+  - name: Health Care and Social Assistance
+    naics: '62'
+  - name: Finance and Insurance
+    naics: '52'
+  - name: Retail Trade
+    naics: 44-45
+  - name: Educational Services
+    naics: '61'
+  - name: Public Administration
+    naics: '92'
+  - name: Utilities
+    naics: '22'
+  - name: Information
+    naics: '51'
+  - name: Professional, Scientific, and Technical Services
+    naics: '54'
+  - name: Manufacturing
+    naics: 31-33
+  - name: unclassified
+    naics: null
+  data_categories:
+  - PHI
+  - PCI
+  - PII
+  - OT/ICS
+  - backups
+  - identity/credentials
+  - secrets
+  - source-code
+  - email
+  - communications
+  - geospatial
+  - research-data
+  statuses:
+  - mapped
+  - partial
+  - unclassified
+  source_kinds:
+  - kev
+  - exploited_not_in_kev
+products:
+- id: microsoft-azure-api-management-apim
+  vendor: Microsoft
+  product: Azure API Management (APIM)
+  kev_vendor_project: Microsoft
+  kev_product: Azure API Management (APIM)
+  source_kind: kev
+  cves:
+  - CVE-2026-139934
+  aliases:
+  - Azure APIM
+  references:
+  - https://learn.microsoft.com/en-us/azure/api-management/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.microsoft.com/en/customers/story/22665-ulstmad-azure-virtual-desktop
+    evidence_note: 'Microsoft customer story: a Portuguese local health unit (ULSTMAD) uses Azure API
+      Management with Power Apps for patient-overview dashboards for clinicians.'
+  - name: Health Care and Social Assistance
+    source_url: https://www.microsoft.com/en/customers/story/26782-infosys-azure-api-management
+    evidence_note: 'Microsoft customer story: Infosys Helix uses Azure API Management to connect legacy
+      and third-party systems for healthcare applications.'
+  - name: Finance and Insurance
+    source_url: https://www.microsoft.com/en/customers/story/1746441052494354987-backbase-azure-api-management-banking-en-netherlands
+    evidence_note: 'Microsoft customer story: Backbase banking platform uses Azure API Management to integrate
+      bank systems.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://www.microsoft.com/en/customers/story/22665-ulstmad-azure-virtual-desktop
+    evidence_note: Dashboards built with APIM give clinicians an overview of important information about
+      patients.
+  - category: secrets
+    source_url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    evidence_note: CISA KEV notes for the APIM entry say affected credentials and secrets must be rotated
+      after remediation (secrets-management operations are in scope of the flaw).
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+- id: ping-identity-pingidm
+  vendor: Ping Identity
+  product: PingIDM
+  kev_vendor_project: Ping Identity
+  kev_product: PingIDM
+  source_kind: kev
+  cves:
+  - CVE-2026-80325
+  - CVE-2026-80326
+  aliases:
+  - ForgeRock Identity Management
+  - Ping Advanced Identity Software
+  references:
+  - https://www.pingidentity.com/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.identityfusion.com/blog/healthcare-never-stops-neither-can-identity
+    evidence_note: 'Implementation-partner write-up: a regional healthcare information network uses PingAM,
+      PingIDM, PingDS and PingGateway for provider identity (partner source, not Ping itself).'
+  - name: Finance and Insurance
+    source_url: https://www.pingidentity.com/en/customer-stories/3449-bank-new-zealand.html
+    evidence_note: 'Ping Identity customer story: a bank moved its customer identity platform to Ping
+      Identity (story does not name PingIDM specifically).'
+  data_at_risk:
+  - category: identity/credentials
+    source_url: https://www.identityfusion.com/blog/healthcare-never-stops-neither-can-identity
+    evidence_note: PingIDM-based deployment handles provider registration, authentication, password reset
+      and access requests.
+  - category: PHI
+    source_url: https://www.identityfusion.com/blog/healthcare-never-stops-neither-can-identity
+    evidence_note: The identity platform fronts access to patient and health-plan information for providers.
+  - category: PII
+    source_url: https://www.pingidentity.com/en/customer-stories/3449-bank-new-zealand.html
+    evidence_note: Customer identity platform for a bank (customer account identities).
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: 'Secondary (casestudies.com aggregator) also names PingIDM at a global bank: https://www.casestudies.com/company/ping-identity/case-study/hsbc-delivers-secure-personalized-and-awesome-user-experiences-for-more-than-30-million-customers-in-36-countries
+    (verified via WebFetch only; blocks curl).'
+- id: acronis-acronis-backup
+  vendor: Acronis
+  product: Acronis Backup
+  kev_vendor_project: Acronis
+  kev_product: Acronis Backup
+  source_kind: kev
+  cves:
+  - CVE-2026-87887
+  aliases:
+  - Acronis Cyber Protect
+  - Acronis Cyber Backup
+  references:
+  - https://www.acronis.com/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.acronis.com/en/industries/backup/healthcare/
+    evidence_note: Acronis industry page for health care organisations (backup and recovery of health
+      data).
+  - name: Health Care and Social Assistance
+    source_url: https://www.acronis.com/en/resource-center/resource/rush-memorial-hospital-protects-medical-records-with-acronis-software/
+    evidence_note: 'Acronis case study: a community hospital protects EMR and radiology systems with Acronis
+      Cyber Protect.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://www.acronis.com/en/resource-center/resource/rush-memorial-hospital-protects-medical-records-with-acronis-software/
+    evidence_note: Protected resources include EMR and radiology (patient image) applications.
+  - category: backups
+    source_url: https://www.acronis.com/en/industries/backup/healthcare/
+    evidence_note: The product is the backup/recovery copy of the organisation data, per the vendor page.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+- id: typo3-association-typo3-cms
+  vendor: TYPO3 Association
+  product: TYPO3 CMS
+  kev_vendor_project: TYPO3
+  kev_product: TYPO3 CMS
+  source_kind: kev
+  cves:
+  - CVE-2026-125160
+  aliases: []
+  references:
+  - https://typo3.org/
+  industries:
+  - name: Public Administration
+    source_url: https://typo3.com/case-studies/quebec
+    evidence_note: 'TYPO3 case study, tagged "Local Government": official government of Quebec portal.'
+  - name: Public Administration
+    source_url: https://typo3.com/customers/case-studies/baden-wuerttemberg
+    evidence_note: 'TYPO3 case study, tagged "Local Government": German state consolidates ministry websites
+      on TYPO3.'
+  - name: Educational Services
+    source_url: https://typo3.com/case-studies/tu-wien
+    evidence_note: 'TYPO3 case study: a technical university runs its main web platform on TYPO3.'
+  - name: Educational Services
+    source_url: https://typo3.com/customers/case-studies/technische-universitaet-muenchen
+    evidence_note: 'TYPO3 case study: a technical university website relaunch on TYPO3.'
+  data_at_risk:
+  - category: PII
+    source_url: https://typo3.com/case-studies/tu-wien
+    evidence_note: Case study notes integration with a campus management system synchronising course,
+      organisational and staff data.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: 'Web CMS: data at risk beyond content depends on integrations; only the one documented integration
+    is cited.'
+- id: rejetto-http-file-server-hfs
+  vendor: Rejetto
+  product: HTTP File Server (HFS)
+  kev_vendor_project: Rejetto
+  kev_product: HTTP File Server (HFS)
+  source_kind: kev
+  cves:
+  - CVE-2014-6287
+  - CVE-2026-61500
+  aliases:
+  - HFS
+  references: []
+  industries:
+  - name: unclassified
+    source_url: null
+    evidence_note: No industry-specific customer evidence found in public vendor or sector sources; general-purpose
+      file-sharing tool.
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: unclassified
+  last_reviewed: '2026-12-06'
+- id: osgeo-geoserver
+  vendor: OSGeo
+  product: GeoServer
+  kev_vendor_project: OSGeo
+  kev_product: GeoServer
+  source_kind: kev
+  cves:
+  - CVE-2024-36401
+  - CVE-2025-58360
+  - CVE-2026-120705
+  - CVE-2026-129243
+  aliases: []
+  references:
+  - https://geoserver.org/
+  industries:
+  - name: Public Administration
+    source_url: https://www.geosolutionsgroup.com/news/massgis-40-years-geoserver/
+    evidence_note: 'Integrator write-up: a US state GIS office publishes statewide data layers through
+      GeoServer.'
+  - name: Public Administration
+    source_url: https://geoserver.org/announcements/2018/09/26/geoserver-the-most-popular-choice-for-brazil-sdi.html
+    evidence_note: 'GeoServer project announcement: use across Brazilian government spatial data infrastructure
+      agencies.'
+  - name: Utilities
+    source_url: https://gogeomatics.ca/magazine/between-the-poles/mobile-viewer-creates-value-for-electric-power-utilities-with-multiple-giss/
+    evidence_note: 'Trade-magazine article: an electric power utility viewer built on GeoServer.'
+  - name: Utilities
+    source_url: https://www.gispo.fi/blogi/geoserver-kayttoon-kymen-veden-vesilaitoksella/
+    evidence_note: 'Integrator blog (Finnish): a water utility uses GeoServer for water-main and sewer
+      network data.'
+  data_at_risk:
+  - category: geospatial
+    source_url: https://www.gispo.fi/blogi/geoserver-kayttoon-kymen-veden-vesilaitoksella/
+    evidence_note: Utility network (water-main/sewer) spatial data served through GeoServer.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: Geospatial data is critical-infrastructure asset information; it is not OT/ICS control data and
+    is not tagged OT/ICS.
+- id: drupal-association-drupal-core
+  vendor: Drupal Association
+  product: Drupal Core
+  kev_vendor_project: Drupal
+  kev_product: Core
+  source_kind: kev
+  cves:
+  - CVE-2018-7602
+  - CVE-2019-6340
+  - CVE-2026-132165
+  - CVE-2026-136716
+  - CVE-2026-9082
+  aliases:
+  - Drupal
+  references:
+  - https://www.drupal.org/
+  industries:
+  - name: Public Administration
+    source_url: https://www.drupal.org/association/blog/showcasing-drupal-excellence-refreshed-industry-pages-and-a-renewed-commitment
+    evidence_note: Drupal.org lists a Government industry page (citizen services).
+  - name: Educational Services
+    source_url: https://www.drupal.org/association/blog/showcasing-drupal-excellence-refreshed-industry-pages-and-a-renewed-commitment
+    evidence_note: Drupal.org lists an Education industry page (campus platforms).
+  - name: Health Care and Social Assistance
+    source_url: https://www.drupal.org/association/blog/showcasing-drupal-excellence-refreshed-industry-pages-and-a-renewed-commitment
+    evidence_note: Drupal.org lists a Healthcare industry page (patient experiences).
+  - name: Finance and Insurance
+    source_url: https://www.drupal.org/association/blog/showcasing-drupal-excellence-refreshed-industry-pages-and-a-renewed-commitment
+    evidence_note: Drupal.org lists a Fintech industry page (secure digital banking).
+  - name: Retail Trade
+    source_url: https://www.drupal.org/association/blog/showcasing-drupal-excellence-refreshed-industry-pages-and-a-renewed-commitment
+    evidence_note: Drupal.org lists Retail and Ecommerce industry pages.
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: partial
+  last_reviewed: '2026-12-06'
+  notes: Industry list comes from the project vendor-association page, not from deployment measurements.
+    No data-at-risk evidence cited.
+- id: hewlett-packard-enterprise-juniper-session-smart-conductor-session-smart-router
+  vendor: Hewlett Packard Enterprise (Juniper)
+  product: Session Smart Conductor / Session Smart Router
+  kev_vendor_project: Hewlett Packard Enterprise (HPE)
+  kev_product: Juniper Session Smart Conductor and Session Smart Router
+  source_kind: kev
+  cves:
+  - CVE-2026-103406
+  aliases:
+  - 128 Technology Session Smart Router
+  - 128T
+  references: []
+  industries:
+  - name: unclassified
+    source_url: null
+    evidence_note: Candidate Juniper and Lanner case-study URLs returned 404/403/timeout when fetched
+      on 2026-12-06, so no verifiable source was kept.
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: unclassified
+  last_reviewed: '2026-12-06'
+  notes: 'Open item: re-check Juniper retail SD-WAN case studies manually (search results suggested retail
+    customers, unverified).'
+- id: vates-xen-orchestra
+  vendor: Vates
+  product: Xen Orchestra
+  kev_vendor_project: Vates
+  kev_product: Xen Orchestra
+  source_kind: kev
+  cves:
+  - CVE-2026-133469
+  aliases:
+  - XO
+  - XOA
+  references:
+  - https://vates.tech/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://xcp-ng.org/blog/2023/10/18/collaborative-health-studies-and-vates-vms/
+    evidence_note: 'XCP-ng project blog: a university health-studies coordinating centre manages its virtualisation
+      pool with Xen Orchestra.'
+  - name: Educational Services
+    source_url: https://vates.tech/en/virtualization-management-stack/academic-and-education/
+    evidence_note: Vates industry page for universities and colleges (Xen Orchestra is part of the stack).
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: partial
+  last_reviewed: '2026-12-06'
+  notes: Data-at-risk categories not evidenced in the cited pages.
+- id: danfoss-ak-sm-800a-series
+  vendor: Danfoss
+  product: AK-SM 800A Series
+  kev_vendor_project: Danfoss
+  kev_product: AK-SM 800A Series
+  source_kind: kev
+  cves:
+  - CVE-2023-25914
+  - CVE-2023-25915
+  - CVE-2025-41450
+  aliases:
+  - AK-SM 800
+  - AK-System Manager
+  references:
+  - https://www.danfoss.com/en/service-and-support/downloads/dcs/adap-kool-software/ak-sm-800a/
+  industries:
+  - name: Retail Trade
+    source_url: https://www.danfoss.com/en-us/products/dcs/electronic-controls/system-managers/
+    evidence_note: 'Danfoss page: ADAP-KOOL system managers incl. AK-SM 800A for supermarket (food retail)
+      refrigeration and store control.'
+  data_at_risk:
+  - category: OT/ICS
+    source_url: https://www.danfoss.com/en-us/products/dcs/electronic-controls/system-managers/
+    evidence_note: 'Controller coordinates refrigeration (defrost, temperature control) for stores: building/refrigeration
+      OT.'
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+- id: mitel-micollab
+  vendor: Mitel
+  product: MiCollab
+  kev_vendor_project: Mitel
+  kev_product: MiCollab
+  source_kind: kev
+  cves:
+  - CVE-2024-41713
+  - CVE-2024-55550
+  - CVE-2026-133275
+  - CVE-2026-133303
+  - CVE-2026-133311
+  - CVE-2026-133323
+  - CVE-2026-133324
+  aliases: []
+  references: []
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.mitel.com/use-cases/healthcare
+    evidence_note: Mitel healthcare use-case page lists a health and social care trust that upgraded to
+      MiVoice Business and MiCollab.
+  - name: Health Care and Social Assistance
+    source_url: https://www.mitel.com/products/electronic-healthcare-record-ehr-integrated-solutions
+    evidence_note: 'Mitel EHR-integration page: MiCollab coordinators work with EHR-driven screen pops.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://www.mitel.com/products/electronic-healthcare-record-ehr-integrated-solutions
+    evidence_note: Page says integration surfaces patient demographics, appointments, prescriptions and
+      billing balance from the EHR to staff.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: Mitel pages 403 to curl; verified via WebFetch.
+- id: optimizely-web-experimentation
+  vendor: Optimizely
+  product: Web Experimentation
+  kev_vendor_project: Optimizely
+  kev_product: Web Experimentation
+  source_kind: kev
+  cves:
+  - CVE-2026-132224
+  aliases: []
+  references:
+  - https://www.optimizely.com/
+  industries:
+  - name: Retail Trade
+    source_url: https://www.casestudies.com/company/optimizely/case-study/missguided-experiments-to-make-bold-business-decisions
+    evidence_note: 'Aggregator-hosted case study: UK fashion retailer runs A/B tests with Optimizely.'
+  - name: Finance and Insurance
+    source_url: https://www.casestudies.com/company/optimizely/case-study/accelerating-innovation-for-onemain-financial
+    evidence_note: 'Aggregator-hosted case study: US consumer lender tests loan-application flow with
+      Optimizely.'
+  data_at_risk:
+  - category: PII
+    source_url: https://www.casestudies.com/company/optimizely/case-study/accelerating-innovation-for-onemain-financial
+    evidence_note: Experiments touch email capture within a loan-application flow.
+  deployment_prevalence: not measured
+  status: partial
+  last_reviewed: '2026-12-06'
+  notes: Secondary aggregator sources only (casestudies.com blocks curl; verified via WebFetch). Replace
+    with optimizely.com customer pages when found.
+- id: idunno-anticsrf
+  vendor: Idunno
+  product: AntiCsrf
+  kev_vendor_project: Idunno
+  kev_product: AntiCsrf
+  source_kind: kev
+  cves:
+  - CVE-2026-131914
+  aliases: []
+  references: []
+  industries:
+  - name: unclassified
+    source_url: null
+    evidence_note: Developer library (ASP.NET anti-CSRF); no industry-specific evidence.
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: unclassified
+  last_reviewed: '2026-12-06'
+- id: project-monai-monai-label
+  vendor: Project MONAI
+  product: MONAI Label
+  kev_vendor_project: Project MONAI
+  kev_product: MONAI Label
+  source_kind: kev
+  cves:
+  - CVE-2026-133968
+  aliases: []
+  references: []
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://github.com/Project-MONAI/MONAILabel/
+    evidence_note: 'Project README: tool for clinical medical-image annotation with PACS (DICOMweb) connectivity.'
+  - name: Health Care and Social Assistance
+    source_url: https://www.nvidia.com/en-us/case-studies/unsw-sydney/
+    evidence_note: 'NVIDIA case study: a state telestroke service uses MONAI Label across regional hospitals.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://github.com/Project-MONAI/MONAILabel/
+    evidence_note: README warns the server must stay on a trusted LAN given the sensitivity of the medical
+      imaging data it processes.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+- id: n-able-mail-assure-mailassure
+  vendor: N-able
+  product: Mail Assure (MailAssure)
+  kev_vendor_project: N-able
+  kev_product: MailAssure
+  source_kind: kev
+  cves:
+  - CVE-2026-134624
+  aliases:
+  - Mail Assure
+  - SolarWinds Mail Assure
+  references:
+  - https://www.n-able.com/products/mail-assure
+  industries:
+  - name: Professional, Scientific, and Technical Services
+    source_url: https://www.n-able.com/products/mail-assure
+    evidence_note: N-able product page positions the service for MSPs (managed service providers) protecting
+      client mailboxes.
+  data_at_risk:
+  - category: email
+    source_url: https://www.n-able.com/products/mail-assure
+    evidence_note: Cloud email filtering, continuity and archiving for client domains.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: Industry shown is the buyer (MSP). End-customer industries served by MSPs are not measured.
+- id: apache-software-foundation-roller
+  vendor: Apache Software Foundation
+  product: Roller
+  kev_vendor_project: Apache
+  kev_product: Roller
+  source_kind: kev
+  cves:
+  - CVE-2026-129448
+  aliases: []
+  references:
+  - https://roller.apache.org/
+  industries:
+  - name: unclassified
+    source_url: null
+    evidence_note: Open-source blog server; no industry-specific evidence found.
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: unclassified
+  last_reviewed: '2026-12-06'
+- id: broadcom-vmware-vcenter-server
+  vendor: Broadcom (VMware)
+  product: vCenter Server
+  kev_vendor_project: Broadcom
+  kev_product: VMware vCenter
+  source_kind: kev
+  cves:
+  - CVE-2026-123890
+  - CVE-2026-59310
+  aliases:
+  - vCenter Server
+  - VMware vSphere
+  references:
+  - https://www.vmware.com/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.vmware.com/docs/vmware-imc-case-study
+    evidence_note: 'VMware case study: a hospital virtualised nearly all servers on vSphere (vCenter is
+      the vSphere management plane).'
+  data_at_risk:
+  - category: PHI
+    source_url: https://www.vmware.com/docs/vmware-imc-case-study
+    evidence_note: Case study headline and body cite protecting patient health information on the virtualised
+      estate.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: Cited case study names vSphere; vCenter itself is not named in the text.
+- id: sap-netweaver
+  vendor: SAP
+  product: NetWeaver
+  kev_vendor_project: SAP
+  kev_product: NetWeaver
+  source_kind: kev
+  cves:
+  - CVE-2010-5326
+  - CVE-2016-2386
+  - CVE-2016-2388
+  - CVE-2016-3976
+  - CVE-2016-9563
+  - CVE-2017-12637
+  - CVE-2020-6287
+  - CVE-2021-38163
+  - CVE-2025-31324
+  - CVE-2025-42884
+  - CVE-2025-42999
+  aliases:
+  - SAP NetWeaver AS
+  - NetWeaver Application Server
+  references: []
+  industries:
+  - name: Utilities
+    source_url: https://community.sap.com/t5/additional-blog-posts-by-sap/get-unique-business-advantages-no-products/ba-p/13012018
+    evidence_note: 'SAP Community post (2013): a power utility uses NetWeaver Application Server and Web
+      Dynpro.'
+  - name: Utilities
+    source_url: https://www.electricnet.com/doc/florida-power-light-generates-growth-with-sap-0001
+    evidence_note: 'Reprinted 2008 SAP announcement: a US power utility standardises on the NetWeaver
+      platform.'
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: partial
+  last_reviewed: '2026-12-06'
+  notes: Evidence is dated (2008, 2013) and utilities-only; NetWeaver underlies many SAP apps so real
+    sector spread is wider. Not measured.
+- id: cisco-expressway-series
+  vendor: Cisco
+  product: Expressway Series
+  kev_vendor_project: Cisco
+  kev_product: Expressway Series
+  source_kind: kev
+  cves:
+  - CVE-2026-76466
+  aliases:
+  - Expressway-C
+  - Expressway-E
+  - VCS
+  references: []
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7258411/
+    evidence_note: 'Peer-reviewed article: Expressway used in a hospital telemedicine system for a biocontainment
+      unit.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7258411/
+    evidence_note: Sessions are patient-care video/telemedicine; PHI category inferred from clinical content.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+- id: synology-diskstation-manager-dsm
+  vendor: Synology
+  product: DiskStation Manager (DSM)
+  kev_vendor_project: Synology
+  kev_product: DiskStation Manager (DSM)
+  source_kind: kev
+  cves:
+  - CVE-2024-10441
+  aliases:
+  - DSM
+  - Synology NAS
+  references:
+  - https://www.synology.com/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.synology.com/en-us/company/case_study/CHU_Tullins
+    evidence_note: 'Synology case study: hospital centre backs up VMs on Synology storage.'
+  - name: Health Care and Social Assistance
+    source_url: https://www.synology.com/en-us/company/case_study/North_Canyon_Medical_Center
+    evidence_note: 'Synology case study: medical centre uses Synology for backups.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://www.synology.com/en-us/company/case_study/CHU_Tullins
+    evidence_note: Case study states the infrastructure serves users accessing sensitive and crucial patient
+      files.
+  - category: backups
+    source_url: https://www.synology.com/en-us/company/case_study/North_Canyon_Medical_Center
+    evidence_note: Case study is about robust backups on Synology NAS.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+- id: berriai-litellm
+  vendor: BerriAI
+  product: LiteLLM
+  kev_vendor_project: BerriAI
+  kev_product: LiteLLM
+  source_kind: kev
+  cves:
+  - CVE-2026-40217
+  - CVE-2026-42208
+  - CVE-2026-42271
+  - CVE-2026-59822
+  aliases:
+  - LiteLLM Proxy
+  references:
+  - https://github.com/BerriAI/litellm
+  industries:
+  - name: unclassified
+    source_url: null
+    evidence_note: Open-source AI gateway; no industry-specific evidence beyond a general adopters section.
+  data_at_risk:
+  - category: secrets
+    source_url: https://github.com/BerriAI/litellm
+    evidence_note: 'README: gateway offers virtual keys and holds provider API keys.'
+  deployment_prevalence: not measured
+  status: unclassified
+  last_reviewed: '2026-12-06'
+- id: vanderbilt-university-redcap
+  vendor: Vanderbilt University
+  product: REDCap
+  kev_vendor_project: Vanderbilt University
+  kev_product: Research Electronic Data Capture (REDCap)
+  source_kind: kev
+  cves:
+  - CVE-2026-90817
+  aliases:
+  - REDCap
+  references:
+  - https://projectredcap.org/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://projectredcap.org/about/
+    evidence_note: 'REDCap project page: built for clinical researchers needing HIPAA-compliant data capture.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://projectredcap.org/about/
+    evidence_note: Described as a secure data collection tool meeting HIPAA compliance standards.
+  - category: research-data
+    source_url: https://projectredcap.org/about/
+    evidence_note: Supports single and multi-site research studies.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+- id: apache-software-foundation-axis
+  vendor: Apache Software Foundation
+  product: Axis
+  kev_vendor_project: Apache
+  kev_product: Axis
+  source_kind: kev
+  cves:
+  - CVE-2026-90436
+  aliases: []
+  references:
+  - https://axis.apache.org/axis/
+  industries:
+  - name: unclassified
+    source_url: null
+    evidence_note: Web-services library; no industry-specific evidence.
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: unclassified
+  last_reviewed: '2026-12-06'
+- id: perforce-puppet-enterprise
+  vendor: Perforce
+  product: Puppet Enterprise
+  kev_vendor_project: Perforce
+  kev_product: Puppet Enterprise
+  source_kind: kev
+  cves:
+  - CVE-2026-115731
+  aliases:
+  - Puppet
+  references:
+  - https://www.puppet.com/
+  industries:
+  - name: Finance and Insurance
+    source_url: https://www.puppet.com/customers/case-studies/guardian-life
+    evidence_note: 'Puppet case study: life insurer.'
+  - name: Finance and Insurance
+    source_url: https://www.puppet.com/customers/case-studies/fannie-mae
+    evidence_note: 'Puppet case study: US mortgage-backed-securities financial services corporation.'
+  - name: Finance and Insurance
+    source_url: https://www.puppet.com/customers/case-studies/dbs
+    evidence_note: 'Puppet case study: bank.'
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: partial
+  last_reviewed: '2026-12-06'
+  notes: Configuration-management tool; data at risk not evidenced in the cited pages.
+- id: unrealircd-unrealircd
+  vendor: UnrealIRCd
+  product: UnrealIRCd
+  kev_vendor_project: UnrealIRCd
+  kev_product: UnrealIRCd
+  source_kind: kev
+  cves:
+  - CVE-2026-114713
+  aliases: []
+  references:
+  - https://www.unrealircd.org/
+  industries:
+  - name: unclassified
+    source_url: null
+    evidence_note: Open-source IRC server; no industry-specific evidence.
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: unclassified
+  last_reviewed: '2026-12-06'
+- id: check-point-multiple-products-unspecified
+  vendor: Check Point
+  product: Multiple Products (unspecified)
+  kev_vendor_project: Check Point
+  kev_product: Multiple Products
+  source_kind: kev
+  cves:
+  - CVE-2026-123039
+  - CVE-2026-85102
+  - CVE-2026-93616
+  aliases: []
+  references:
+  - https://www.checkpoint.com/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.checkpoint.com/downloads/customer-stories/fek-casestudy.pdf
+    evidence_note: 'Check Point case study: a hospital replaces firewalls with Quantum Security Gateways.'
+  - name: Health Care and Social Assistance
+    source_url: https://www.checkpoint.com/downloads/customer-stories/coxhealth-case-study.pdf
+    evidence_note: 'Check Point case study: a US health system uses Maestro-scaled gateways.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://www.checkpoint.com/downloads/customer-stories/fek-casestudy.pdf
+    evidence_note: 'Case study title: protects employee and patient data.'
+  deployment_prevalence: not measured
+  status: partial
+  last_reviewed: '2026-12-06'
+  notes: KEV names "Multiple Products"; affected product lines are not identified in the catalog entry,
+    so mapping is vendor-level.
+- id: microsoft-office
+  vendor: Microsoft
+  product: Office
+  kev_vendor_project: Microsoft
+  kev_product: Office
+  source_kind: kev
+  cves:
+  - CVE-2007-0671
+  - CVE-2009-0238
+  - CVE-2009-0556
+  - CVE-2009-0557
+  - CVE-2009-0563
+  - CVE-2010-3333
+  - CVE-2012-1856
+  - CVE-2013-1331
+  - CVE-2015-1641
+  - CVE-2015-1642
+  - CVE-2015-1770
+  - CVE-2015-2545
+  - CVE-2016-3235
+  - CVE-2016-7193
+  - CVE-2017-0261
+  - CVE-2017-0262
+  - CVE-2017-11774
+  - CVE-2017-11826
+  - CVE-2017-11882
+  - CVE-2017-8570
+  - CVE-2018-0798
+  - CVE-2018-0802
+  - CVE-2021-27059
+  - CVE-2021-38646
+  - CVE-2021-42292
+  - CVE-2023-21715
+  - CVE-2023-23397
+  - CVE-2026-124194
+  - CVE-2026-21509
+  - CVE-2026-21514
+  aliases:
+  - Microsoft 365 Apps
+  references:
+  - https://learn.microsoft.com/en-us/industry/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://learn.microsoft.com/en-us/previous-versions/microsoft-365/solutions/healthcare-overview
+    evidence_note: 'Microsoft Learn: Microsoft 365 solutions for healthcare.'
+  - name: Finance and Insurance
+    source_url: https://learn.microsoft.com/en-us/industry/financial-services/microsoft-365-fsi
+    evidence_note: 'Microsoft Learn: Microsoft 365 for financial services.'
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: partial
+  last_reviewed: '2026-12-06'
+  notes: Vendor-level (Microsoft 365) evidence only; horizontal product used across all sectors. Prevalence
+    not measured. No data-at-risk evidence cited.
+- id: openwave-messaging-webtop-media-transcoder
+  vendor: Openwave Messaging
+  product: Webtop Media Transcoder
+  kev_vendor_project: Openwave Messaging Limited
+  kev_product: Webtop Media Transcoder
+  source_kind: kev
+  cves:
+  - CVE-2026-111793
+  aliases: []
+  references: []
+  industries:
+  - name: unclassified
+    source_url: null
+    evidence_note: No public industry evidence found.
+  data_at_risk: []
+  deployment_prevalence: not measured
+  status: unclassified
+  last_reviewed: '2026-12-06'
+- id: cisco-broadworks
+  vendor: Cisco
+  product: BroadWorks
+  kev_vendor_project: Cisco
+  kev_product: BroadWorks
+  source_kind: kev
+  cves:
+  - CVE-2026-20320
+  aliases: []
+  references: []
+  industries:
+  - name: Information
+    source_url: https://www.cisco.com/c/en/us/products/unified-communications/broadworks/index.html
+    evidence_note: 'Cisco page: BroadWorks is hosted by Cisco service-provider partners (telecommunications,
+      NAICS 517 within Information).'
+  data_at_risk:
+  - category: communications
+    source_url: https://www.cisco.com/c/en/us/products/unified-communications/broadworks/index.html
+    evidence_note: 'Cloud PBX: calling, unified messaging, meetings and contact centre functions.'
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: Cisco page blocks curl; verified via WebFetch. End-customer industries behind the providers are
+    not measured.
+- id: barracuda-networks-multiple-products-unspecified
+  vendor: Barracuda Networks
+  product: Multiple Products (unspecified)
+  kev_vendor_project: Barracuda Networks
+  kev_product: Multiple Products
+  source_kind: kev
+  cves:
+  - CVE-2026-111560
+  aliases: []
+  references:
+  - https://www.barracuda.com/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.kappadata.be/wp-content/uploads/2022/11/Case-Study-AZ-Jan-Palfijn-Barracuda-Networks-Belgium.pdf
+    evidence_note: 'Barracuda case study (partner-hosted PDF): a hospital uses Barracuda email security.'
+  - name: Educational Services
+    source_url: https://assets.barracuda.com/assets/docs/dms/CS_Cam_Academy_Trust_UK.pdf
+    evidence_note: 'Barracuda case study: UK schools group uses Barracuda email protection and backup.'
+  data_at_risk:
+  - category: email
+    source_url: https://assets.barracuda.com/assets/docs/dms/CS_Cam_Academy_Trust_UK.pdf
+    evidence_note: Case study is on email security and backup for the schools group.
+  deployment_prevalence: not measured
+  status: partial
+  last_reviewed: '2026-12-06'
+  notes: KEV names "Multiple Products"; mapping is vendor-level.
+- id: barracuda-networks-email-security-gateway-esg
+  vendor: Barracuda Networks
+  product: Email Security Gateway (ESG)
+  kev_vendor_project: Barracuda Networks
+  kev_product: Barracuda Email Security Gateway (ESG)
+  source_kind: kev
+  cves:
+  - CVE-2026-116606
+  aliases:
+  - Barracuda ESG
+  references:
+  - https://www.barracuda.com/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.kappadata.be/wp-content/uploads/2022/11/Case-Study-AZ-Jan-Palfijn-Barracuda-Networks-Belgium.pdf
+    evidence_note: 'Case study: a 525-bed hospital ran the on-premises Barracuda Email Security Gateway
+      400 before moving to a cloud service.'
+  data_at_risk:
+  - category: email
+    source_url: https://www.kappadata.be/wp-content/uploads/2022/11/Case-Study-AZ-Jan-Palfijn-Barracuda-Networks-Belgium.pdf
+    evidence_note: Product class is email security gateway.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: Single-industry evidence.
+- id: openemr
+  vendor: OpenEMR
+  product: OpenEMR
+  kev_vendor_project: null
+  kev_product: null
+  source_kind: exploited_not_in_kev
+  cves:
+  - CVE-2026-124469
+  - CVE-2026-124450
+  - CVE-2026-124490
+  - CVE-2026-124446
+  - CVE-2026-24849
+  - CVE-2026-126443
+  - CVE-2026-32238
+  - CVE-2026-124488
+  aliases:
+  - open-emr
+  - OpenEMR EHR
+  references:
+  - https://www.open-emr.org/
+  industries:
+  - name: Health Care and Social Assistance
+    source_url: https://www.open-emr.org/wiki/index.php/OpenEMR_Success_Stories
+    evidence_note: Project wiki lists clinics, urgent-care centres and hospitals running OpenEMR.
+  - name: Health Care and Social Assistance
+    source_url: https://www.open-emr.org/welcome/
+    evidence_note: 'Project page: EHR and practice-management system for physician offices and small healthcare
+      facilities.'
+  data_at_risk:
+  - category: PHI
+    source_url: https://www.open-emr.org/
+    evidence_note: Product is an EHR with scheduling, e-prescribing, lab integration and billing.
+  - category: PII
+    source_url: https://www.theregister.com/security/2026/12/04/attackers-batter-open-source-medical-record-system-a-day-after-bugs-disclosed/5314810
+    evidence_note: 'Reporting: one flaw exposes patient demographics incl. dates of birth, contact details
+      and Social Security numbers.'
+  - category: identity/credentials
+    source_url: https://www.vulncheck.com/blog/openemr-under-siege
+    evidence_note: Observed attacks read sqlconf.php (database credentials); another flaw exposes password
+      hashes.
+  deployment_prevalence: not measured
+  status: mapped
+  last_reviewed: '2026-12-06'
+  notes: 'Not in CISA KEV as of catalog 2026.12.04 (checked: 0 matches for vendor/product/description).
+    VulnCheck (2026-12-04) and CyberScoop state none of the OpenEMR CVEs are in CISA KEV; VulnCheck lists
+    observed exploitation of the 8 CVEs. Billing is a feature but no payment-card (PCI) storage is evidenced,
+    so PCI is not tagged. CVE list is VulnCheck 2026-12-04; more than 100 OpenEMR CVEs were published
+    in 2026-11 per VulnCheck.'
