@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt ; https://www.manageengine.com/products/desktop-central/help/device-onboarding/silent-agent-installation.html",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "benign",
+  "variant": "ManageEngine's published SCCM script: copy from share, then msiexec",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T09:00:00Z",
+      "DeviceId": "dev2",
+      "DeviceName": "host2",
+      "AccountName": "SYSTEM",
+      "FileName": "msiexec.exe",
+      "ProcessCommandLine": "msiexec /i UEMSAgent.msi TRANSFORMS=\"UEMSAgent.mst\" ENABLESILENT=yes /qn REBOOT=ReallySuppress INSTALLSOURCE=SCCM /lv Agentinstalllog.txt",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe /c agentinstallation.bat",
+      "InitiatingProcessParentFileName": "CcmExec.exe"
+    }
+  ]
+}
