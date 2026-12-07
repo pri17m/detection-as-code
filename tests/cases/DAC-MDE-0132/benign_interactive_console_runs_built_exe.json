@@ -1,0 +1,53 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-03-ClickFix-Activity-for-Olympic-RAT.txt ; https://www.cynet.com/blog/warden-stealer-changes-up-clickfix-kits/",
+  "platform": "defender",
+  "tables": [
+    "DeviceFileEvents",
+    "DeviceProcessEvents"
+  ],
+  "label": "benign",
+  "variant": "User opens PowerShell from Start (no arguments), builds and runs a tool under the profile",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-03T10:00:00Z",
+      "DeviceId": "dev2",
+      "DeviceName": "host2",
+      "AccountName": "dev",
+      "FileName": "powershell.exe",
+      "FolderPath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ProcessId": 700,
+      "ProcessCommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\"",
+      "InitiatingProcessFileName": "explorer.exe",
+      "InitiatingProcessId": 1000
+    },
+    {
+      "_table": "DeviceFileEvents",
+      "Timestamp": "2026-12-03T10:01:00Z",
+      "DeviceId": "dev2",
+      "ActionType": "FileCreated",
+      "FileName": "tool.exe",
+      "FolderPath": "C:\\Users\\dev\\src\\tool\\bin\\tool.exe",
+      "InitiatingProcessFileName": "powershell.exe",
+      "InitiatingProcessId": 700,
+      "InitiatingProcessParentFileName": "explorer.exe"
+    },
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-03T10:01:05Z",
+      "DeviceId": "dev2",
+      "DeviceName": "host2",
+      "AccountName": "dev",
+      "FileName": "tool.exe",
+      "FolderPath": "C:\\Users\\dev\\src\\tool\\bin\\tool.exe",
+      "ProcessId": 701,
+      "ProcessCommandLine": "tool.exe",
+      "InitiatingProcessFileName": "powershell.exe",
+      "InitiatingProcessId": 700,
+      "InitiatingProcessParentFileName": "explorer.exe"
+    }
+  ]
+}

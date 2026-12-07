@@ -1,0 +1,93 @@
+id: DAC-MDE-0132
+title: 'ClickFix: PowerShell launched by explorer.exe with an inline command writes an EXE under the user profile and starts it'
+description: 'Attack phase: user execution right after a ClickFix lure. Unit 42 (3 Dec 2026) saw victims paste an obfuscated PowerShell command
+  into the File Explorer address bar, so powershell.exe is a direct child of explorer.exe and no RunMRU value is written. The loader made no network
+  request: it carved a Base64 EXE out of local browser cache files, wrote it to %LOCALAPPDATA%\Microsoft\Windows\csc.exe or fsc.exe and ran it.
+  The rule joins three Defender events on device and PowerShell process ID: (1) powershell/pwsh started by explorer.exe with at least one argument,
+  (2) that process writes an .exe under C:\Users\ within 10 minutes, (3) that process starts the same file within 10 minutes of the write. It
+  does not depend on download keywords, obfuscation strings, cache markers or file names, all of which the attacker controls. The same chain fits
+  Run-dialog ClickFix, whose shell parent is also explorer.exe. UNTESTED against live data; telemetry_validated false. FP rates not measured.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - execution
+  - command-and-control
+  techniques:
+  - T1204.004
+  - T1059.001
+  - T1105
+severity: high
+false_positives:
+- A user starting a script through the Run dialog or Explorer (including right-click 'Run with PowerShell') that downloads or builds an EXE into
+  the profile and runs it, for example a portable tool updater. Check the shell command line and the written file's signer.
+- Developer or IT one-liners pasted into Win+R that install per-user tools. Rates are not measured; the 10-minute windows are unmeasured starting
+  points.
+references:
+- https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-03-ClickFix-Activity-for-Olympic-RAT.txt
+- https://www.cynet.com/blog/warden-stealer-changes-up-clickfix-kits/
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table
+- https://attack.mitre.org/techniques/T1204/004/
+- https://attack.mitre.org/techniques/T1059/001/
+- https://attack.mitre.org/techniques/T1105/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- AccountName
+- ActionType
+- FileName
+- FolderPath
+- ProcessId
+- ProcessCommandLine
+- InitiatingProcessFileName
+- InitiatingProcessId
+- InitiatingProcessParentFileName
+tags:
+- behavioural
+- clean-room
+- clickfix
+- windows
+query:
+  defender: |
+    let Lookback = 1d;
+    let Window = 10m;
+    let Shells = dynamic(["powershell.exe", "pwsh.exe"]);
+    // FolderPath may hold the folder or the full path; build the full lower-case path either way
+    let FullPath = (folder: string, file: string) { tolower(iff(folder endswith file, folder, strcat(trim_end(@"\\", folder), @"\", file))) };
+    // 1. PowerShell started directly by explorer.exe (Run dialog or File Explorer address bar) with an inline argument.
+    //    A console opened from Start or Explorer has no argument; a pasted command does.
+    let Pasted = DeviceProcessEvents
+        | where Timestamp > ago(Lookback)
+        | where FileName in~ (Shells)
+        | where InitiatingProcessFileName =~ "explorer.exe"
+        | where ProcessCommandLine matches regex @"(?i)(powershell|pwsh)(\.exe)?""?\s+\S"
+        | project DeviceId, DeviceName, AccountName, ShellPid = ProcessId, ShellTime = Timestamp, ShellCommandLine = ProcessCommandLine;
+    // 2. That PowerShell writes an .exe anywhere under C:\Users\
+    let Written = DeviceFileEvents
+        | where Timestamp > ago(Lookback)
+        | where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+        | where InitiatingProcessFileName in~ (Shells)
+        | where InitiatingProcessParentFileName =~ "explorer.exe"
+        | where FileName endswith ".exe"
+        | where FolderPath matches regex @"(?i)^[a-z]:\\users\\"
+        | project DeviceId, ShellPid = InitiatingProcessId, WriteTime = Timestamp, ExePath = FullPath(FolderPath, FileName);
+    // 3. The same PowerShell starts that file
+    let Started = DeviceProcessEvents
+        | where Timestamp > ago(Lookback)
+        | where InitiatingProcessFileName in~ (Shells)
+        | where InitiatingProcessParentFileName =~ "explorer.exe"
+        | project DeviceId, ShellPid = InitiatingProcessId, StartTime = Timestamp, ExePath = FullPath(FolderPath, FileName), StartedCommandLine = ProcessCommandLine;
+    Pasted
+    | join kind=inner Written on DeviceId, ShellPid
+    | where WriteTime between (ShellTime .. (ShellTime + Window))
+    | join kind=inner Started on DeviceId, ShellPid, ExePath
+    | where StartTime between (WriteTime .. (WriteTime + Window))
+    | summarize FirstSeen = min(ShellTime), WrittenAndStarted = make_set(ExePath, 10), StartedCommandLines = make_set(StartedCommandLine, 10)
+        by DeviceId, DeviceName, AccountName, ShellPid, ShellCommandLine
