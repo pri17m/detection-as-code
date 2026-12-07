@@ -1,0 +1,61 @@
+id: DAC-MDE-0134
+title: 'Rogue RMM enrolment: ManageEngine Endpoint Central agent MSI installed by a shell command that also downloaded it'
+description: 'Attack phase: persistence and remote control after initial access. Unit 42 (2 Dec 2026): XiSe RAT, already elevated, runs one cmd.exe
+  line in which curl fetches a zip, tar extracts it, and msiexec silently installs an unmodified UEMSAgent.msi with an attacker-built UEMSAgent.mst,
+  enrolling the host into the attacker''s Endpoint Central server. DeviceProcessEvents where msiexec.exe installs UEMSAgent.msi or the older DesktopCentralAgent.msi
+  and its parent cmd.exe or PowerShell command line also contains a download tool (curl, wget, bitsadmin, Invoke-WebRequest, Invoke-RestMethod,
+  DownloadFile, Start-BitsTransfer). ManageEngine''s documented installs run msiexec from an extracted folder, a share copy or GPO/SCCM, not from
+  a line that downloads the package itself. UNTESTED against live data; telemetry_validated false. FP rates not measured.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - command-and-control
+  techniques:
+  - T1219
+  - T1105
+severity: high
+false_positives:
+- An administrator one-liner that downloads the agent zip from the organisation's own Endpoint Central server and installs it. Compare the URL
+  host in the parent command line with your server.
+- 'Not documented as a vendor method: ManageEngine''s pages show extract-then-msiexec, share copy (SCCM script) and GPO. Rates not measured.'
+references:
+- https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt
+- https://www.manageengine.com/products/desktop-central/help/device-onboarding/silent-agent-installation.html
+- https://www.manageengine.com/desktop-management-msp/agent-silent-installation.html
+- https://www.manageengine.com/products/desktop-central/cloud/scripts/agentinstallation.txt
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+- https://attack.mitre.org/techniques/T1219/
+- https://attack.mitre.org/techniques/T1105/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- AccountName
+- FileName
+- ProcessCommandLine
+- InitiatingProcessFileName
+- InitiatingProcessCommandLine
+- InitiatingProcessParentFileName
+tags:
+- behavioural
+- clean-room
+- rmm
+- windows
+query:
+  defender: |
+    let Lookback = 1d;
+    DeviceProcessEvents
+    | where Timestamp > ago(Lookback)
+    | where FileName =~ "msiexec.exe"
+    // UEMSAgent.msi (current builds) or DesktopCentralAgent.msi (builds below 10.1.2220.1), per ManageEngine's silent-install pages
+    | where ProcessCommandLine matches regex @"(?i)(uemsagent|desktopcentralagent)\.msi"
+    | where InitiatingProcessFileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe")
+    // The same shell line also downloads something
+    | where InitiatingProcessCommandLine matches regex @"(?i)(\bcurl(\.exe)?\s|\bwget(\.exe)?\s|\bbitsadmin(\.exe)?\s|invoke-webrequest|\biwr\s|invoke-restmethod|\birm\s|downloadfile|start-bitstransfer)"
+    | project Timestamp, DeviceId, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessParentFileName

@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt ; https://www.manageengine.com/products/desktop-central/help/device-onboarding/silent-agent-installation.html",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "near_miss",
+  "variant": "Shell downloads and installs a different MSI",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T10:00:00Z",
+      "DeviceId": "dev3",
+      "DeviceName": "host3",
+      "AccountName": "user3",
+      "FileName": "msiexec.exe",
+      "ProcessCommandLine": "msiexec /i C:\\tmp\\7zip.msi /qn",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe /c curl -o C:\\tmp\\7zip.msi https://example.invalid/7zip.msi && msiexec /i C:\\tmp\\7zip.msi /qn",
+      "InitiatingProcessParentFileName": "explorer.exe"
+    }
+  ]
+}
