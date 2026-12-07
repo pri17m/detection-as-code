@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "near_miss",
+  "variant": "Edge under AppData\\Local (per-user channel location, not a staging folder in this rule)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-11-27T11:00:00Z",
+      "DeviceId": "dev3",
+      "DeviceName": "host3",
+      "AccountName": "user3",
+      "FileName": "msedge.exe",
+      "FolderPath": "C:\\Users\\user3\\AppData\\Local\\Microsoft\\Edge SxS\\Application\\msedge.exe",
+      "ProcessCommandLine": "msedge.exe --type=gpu-process",
+      "InitiatingProcessFileName": "msedge.exe",
+      "InitiatingProcessFolderPath": "C:\\Users\\user3\\AppData\\Local\\Microsoft\\Edge SxS\\Application\\msedge.exe",
+      "InitiatingProcessCommandLine": "msedge.exe"
+    }
+  ]
+}

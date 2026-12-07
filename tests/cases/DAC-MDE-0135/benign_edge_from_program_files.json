@@ -1,0 +1,40 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "benign",
+  "variant": "Normal Edge renderer and normal svchost",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-11-27T10:00:00Z",
+      "DeviceId": "dev2",
+      "DeviceName": "host2",
+      "AccountName": "user2",
+      "FileName": "msedge.exe",
+      "FolderPath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "ProcessCommandLine": "\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\" --type=renderer --lang=en-US",
+      "InitiatingProcessFileName": "msedge.exe",
+      "InitiatingProcessFolderPath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "InitiatingProcessCommandLine": "msedge.exe"
+    },
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-11-27T10:00:01Z",
+      "DeviceId": "dev2",
+      "DeviceName": "host2",
+      "AccountName": "SYSTEM",
+      "FileName": "svchost.exe",
+      "FolderPath": "C:\\Windows\\System32\\svchost.exe",
+      "ProcessCommandLine": "C:\\Windows\\system32\\svchost.exe -k netsvcs -p -s Schedule",
+      "InitiatingProcessFileName": "services.exe",
+      "InitiatingProcessFolderPath": "C:\\Windows\\System32\\services.exe",
+      "InitiatingProcessCommandLine": "C:\\Windows\\system32\\services.exe"
+    }
+  ]
+}
