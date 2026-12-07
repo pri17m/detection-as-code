@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table",
+  "platform": "defender",
+  "tables": [
+    "DeviceImageLoadEvents"
+  ],
+  "label": "benign",
+  "variant": "Per-user Python loads a .pyd from its own folder",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceImageLoadEvents",
+      "Timestamp": "2026-11-25T10:00:00Z",
+      "DeviceId": "dev2",
+      "DeviceName": "host2",
+      "FileName": "_ssl.pyd",
+      "FolderPath": "C:\\Users\\dev\\AppData\\Local\\Programs\\Python\\Python312\\_ssl.pyd",
+      "InitiatingProcessFileName": "python.exe",
+      "InitiatingProcessFolderPath": "C:\\Users\\dev\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "InitiatingProcessCommandLine": "python.exe app.py",
+      "InitiatingProcessAccountName": "dev"
+    }
+  ]
+}

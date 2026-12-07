@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table",
+  "platform": "defender",
+  "tables": [
+    "DeviceImageLoadEvents"
+  ],
+  "label": "near_miss",
+  "variant": "Module with .pea extension loaded by a host in a different folder",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceImageLoadEvents",
+      "Timestamp": "2026-11-25T19:05:00Z",
+      "DeviceId": "dev3",
+      "DeviceName": "host3",
+      "FileName": "Music.pea",
+      "FolderPath": "C:\\Users\\Public\\musickk\\Music.pea",
+      "InitiatingProcessFileName": "player.exe",
+      "InitiatingProcessFolderPath": "C:\\Program Files\\Player\\player.exe",
+      "InitiatingProcessCommandLine": "player.exe",
+      "InitiatingProcessAccountName": "user3"
+    }
+  ]
+}

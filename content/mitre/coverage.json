@@ -1,12 +1,12 @@
 {
   "summary": {
-    "detections_total": 940,
-    "detections_with_mitre": 940,
+    "detections_total": 941,
+    "detections_with_mitre": 941,
     "detections_with_mitre_percent": 100.0,
-    "unique_techniques": 226,
+    "unique_techniques": 227,
     "platform_counts": {
       "crowdstrike": 172,
-      "defender": 109,
+      "defender": 110,
       "google_secops": 84,
       "splunk": 658
     }
@@ -238,6 +238,9 @@
       "DAC-WIN-0170",
       "DAC-WIN-0337",
       "DAC-WIN-0338"
+    ],
+    "T1036.008": [
+      "DAC-MDE-0136"
     ],
     "T1040": [
       "DAC-CS-0212"
@@ -1525,6 +1528,7 @@
       "DAC-CS-0243",
       "DAC-MDE-0102",
       "DAC-MDE-0125",
+      "DAC-MDE-0136",
       "DAC-WIN-0083",
       "DAC-WIN-0171",
       "DAC-WIN-0172",

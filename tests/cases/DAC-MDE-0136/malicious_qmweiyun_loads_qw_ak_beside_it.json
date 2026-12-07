@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table",
+  "platform": "defender",
+  "tables": [
+    "DeviceImageLoadEvents"
+  ],
+  "label": "malicious",
+  "variant": "QMWeiyun.exe loads QW.AK from the same %LOCALAPPDATA% temp folder",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceImageLoadEvents",
+      "Timestamp": "2026-11-25T18:14:06Z",
+      "DeviceId": "dev1",
+      "DeviceName": "host1",
+      "FileName": "QW.AK",
+      "FolderPath": "C:\\Users\\user1\\AppData\\Local\\Microsoft\\QMWeiyun\\Update\\temp_20261125_28fb@2026\\QW.AK",
+      "InitiatingProcessFileName": "QMWeiyun.exe",
+      "InitiatingProcessFolderPath": "C:\\Users\\user1\\AppData\\Local\\Microsoft\\QMWeiyun\\Update\\temp_20261125_28fb@2026\\QMWeiyun.exe",
+      "InitiatingProcessCommandLine": "QMWeiyun.exe",
+      "InitiatingProcessAccountName": "user1"
+    }
+  ]
+}

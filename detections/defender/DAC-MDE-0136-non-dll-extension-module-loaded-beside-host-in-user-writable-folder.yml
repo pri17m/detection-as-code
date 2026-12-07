@@ -1,0 +1,67 @@
+id: DAC-MDE-0136
+title: 'Side-loading: a module with a non-DLL extension is loaded from a user-writable folder by an EXE in the same folder'
+description: 'Attack phase: execution and defence evasion through DLL side-loading. Unit 42 (2 Dec 2026): Golden Gh0st''s re-signed QMWeiyun.exe
+  loads QW.AK and QQMusicSvr.exe loads Music.pea, PE DLLs with non-standard extensions, from %LOCALAPPDATA% and C:\Users\Public. DeviceImageLoadEvents
+  where the loaded file is under C:\Users\ (Public or any profile), C:\ProgramData or C:\Windows\Temp, its extension is not one Microsoft or the
+  runtime vendor documents as a DLL form (.dll, .ocx, .cpl, .drv per Microsoft Learn; .node per Node.js; .pyd per Python) and not .exe, and the
+  loading process runs from the same folder. The same-folder test is the side-load pattern (host EXE beside its payload). Complements DAC-MDE-0125
+  (MpClient.dll only). UNTESTED against live data; telemetry_validated false. FP rates not measured.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - stealth
+  - execution
+  techniques:
+  - T1574.001
+  - T1036.008
+severity: medium
+false_positives:
+- Installers or apps that ship modules with custom extensions beside the EXE in a user-writable folder (for example installer-extracted .tmp modules).
+  Not measured; no vendor source opened for a specific product.
+- Per-user apps under AppData that load plug-ins with private extensions from their own folder. Rates not measured.
+references:
+- https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceimageloadevents-table
+- https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/dynamic-link-library
+- https://nodejs.org/api/addons.html
+- https://docs.python.org/3/faq/windows.html#is-a-pyd-file-the-same-as-a-dll
+- https://attack.mitre.org/techniques/T1574/001/
+- https://attack.mitre.org/techniques/T1036/008/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- FileName
+- FolderPath
+- InitiatingProcessFileName
+- InitiatingProcessFolderPath
+- InitiatingProcessCommandLine
+- InitiatingProcessAccountName
+tags:
+- behavioural
+- clean-room
+- side-loading
+- windows
+query:
+  defender: |
+    let Lookback = 1d;
+    let UserWritable = @"(?i)^[a-z]:\\(users\\|programdata\\|windows\\temp\\)";
+    // Extensions documented as DLL forms: .dll/.ocx/.cpl/.drv (Microsoft Learn), .node (Node.js addons), .pyd (Python); .exe images are not DLL payloads
+    let DocumentedExt = dynamic([".dll", ".ocx", ".cpl", ".drv", ".node", ".pyd", ".exe"]);
+    // Folder of a path whether FolderPath holds the folder or the full file path
+    let DirOf = (folder: string, file: string) { tolower(trim_end(@"\\", iff(folder endswith file, substring(folder, 0, strlen(folder) - strlen(file)), folder))) };
+    DeviceImageLoadEvents
+    | where Timestamp > ago(Lookback)
+    | where FolderPath matches regex UserWritable
+    | extend Ext = tolower(extract(@"(\.[^.\\]+)$", 1, FileName))
+    | where Ext !in (DocumentedExt)
+    | extend ModuleDir = DirOf(FolderPath, FileName), HostDir = DirOf(InitiatingProcessFolderPath, InitiatingProcessFileName)
+    | where ModuleDir == HostDir
+    | summarize FirstSeen = min(Timestamp), Modules = make_set(FileName, 20)
+        by DeviceId, DeviceName, InitiatingProcessFileName, InitiatingProcessFolderPath, InitiatingProcessAccountName
