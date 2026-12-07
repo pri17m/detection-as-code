@@ -1,0 +1,40 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "malicious",
+  "variant": "msedge.exe (renamed cookie_exporter) in C:\\ProgramData\\Microsoft Edge\\Edge\\ run as 'msedge.exe 200 0', then svchost.exe 201 0",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-11-27T15:04:47Z",
+      "DeviceId": "dev1",
+      "DeviceName": "host1",
+      "AccountName": "user1",
+      "FileName": "msedge.exe",
+      "FolderPath": "C:\\ProgramData\\Microsoft Edge\\Edge\\msedge.exe",
+      "ProcessCommandLine": "\"C:\\ProgramData\\Microsoft Edge\\Edge\\msedge.exe\" 200 0",
+      "InitiatingProcessFileName": "msedge.exe",
+      "InitiatingProcessFolderPath": "C:\\Users\\Public\\ME\\msedge.exe",
+      "InitiatingProcessCommandLine": "C:\\Users\\Public\\ME\\msedge.exe 100 4321"
+    },
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-11-27T15:04:49Z",
+      "DeviceId": "dev1",
+      "DeviceName": "host1",
+      "AccountName": "user1",
+      "FileName": "svchost.exe",
+      "FolderPath": "C:\\Windows\\System32\\svchost.exe",
+      "ProcessCommandLine": "svchost.exe 201 0",
+      "InitiatingProcessFileName": "msedge.exe",
+      "InitiatingProcessFolderPath": "C:\\ProgramData\\Microsoft Edge\\Edge\\msedge.exe",
+      "InitiatingProcessCommandLine": "msedge.exe 200 0"
+    }
+  ]
+}

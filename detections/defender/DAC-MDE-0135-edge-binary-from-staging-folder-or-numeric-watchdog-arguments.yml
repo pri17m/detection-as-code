@@ -1,0 +1,67 @@
+id: DAC-MDE-0135
+title: 'Masquerade: msedge.exe or cookie_exporter.exe running from a staging folder, or msedge/svchost started with numeric-only watchdog arguments'
+description: 'Attack phase: defence evasion after endpoint protection quarantined a first kit. Unit 42 (2 Dec 2026): the Golden Gh0st operator
+  dropped a renamed, legitimately signed Edge cookie_exporter.exe as msedge.exe in C:\Users\Public\ME\, copied it to C:\ProgramData\Microsoft
+  Edge\Edge\, side-loaded msedge.dll and ran ''msedge.exe 100 <pid>'' -> ''msedge.exe 200 0'' -> ''svchost.exe 201 0''. Unit 42 advises hunting
+  Edge or cookie_exporter binaries outside C:\Program Files (x86)\Microsoft\Edge\Application\ and the numeric watchdog arguments, with svchost.exe
+  from a parent other than services.exe. DeviceProcessEvents, three clauses: (a) msedge.exe/cookie_exporter.exe under C:\Users\Public, C:\ProgramData,
+  C:\Windows\Temp or a user''s Temp, Roaming, Desktop, Documents, Downloads, Music, Pictures or Videos folder; (b) msedge.exe whose arguments
+  are two integers only; (c) svchost.exe whose arguments are two integers only and whose parent is not services.exe. Per-user Edge channels under
+  AppData\Local are not in (a). UNTESTED against live data; telemetry_validated false. FP rates not measured.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - stealth
+  techniques:
+  - T1036.005
+  - T1574.001
+severity: medium
+false_positives:
+- Portable or copied Edge builds run from Downloads or Desktop by a user or tester. Rates not measured.
+- 'Clauses (b) and (c): no documented legitimate msedge.exe or svchost.exe launch with only two integer arguments was found; treat as unknown
+  rather than zero.'
+references:
+- https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Golden-Gh0st-RAT-and-DLL-Side-Loading-Activity.txt
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+- https://attack.mitre.org/techniques/T1036/005/
+- https://attack.mitre.org/techniques/T1574/001/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- AccountName
+- FileName
+- FolderPath
+- ProcessCommandLine
+- InitiatingProcessFileName
+- InitiatingProcessFolderPath
+- InitiatingProcessCommandLine
+tags:
+- behavioural
+- clean-room
+- masquerade
+- side-loading
+- windows
+query:
+  defender: |
+    let Lookback = 1d;
+    let StagingFolder = @"(?i)^[a-z]:\\(users\\public\\|programdata\\|windows\\temp\\|users\\[^\\]+\\(desktop|documents|downloads|music|pictures|videos|appdata\\roaming|appdata\\local\\temp)\\)";
+    // Binary name followed by exactly two integers and nothing else, e.g. msedge.exe 100 4321, msedge.exe 200 0, svchost.exe 201 0
+    let NumericOnlyArgs = @"(?i)(msedge|svchost)(\.exe)?""?\s+\d+\s+\d+\s*$";
+    DeviceProcessEvents
+    | where Timestamp > ago(Lookback)
+    | where FileName in~ ("msedge.exe", "cookie_exporter.exe", "svchost.exe")
+    | extend Reason = case(
+        FileName in~ ("msedge.exe", "cookie_exporter.exe") and FolderPath matches regex StagingFolder, "edge-binary-in-staging-folder",
+        FileName =~ "msedge.exe" and ProcessCommandLine matches regex NumericOnlyArgs, "msedge-numeric-watchdog-args",
+        FileName =~ "svchost.exe" and ProcessCommandLine matches regex NumericOnlyArgs and InitiatingProcessFileName !~ "services.exe", "svchost-numeric-args-non-services-parent",
+        "")
+    | where isnotempty(Reason)
+    | project Timestamp, DeviceId, DeviceName, AccountName, Reason, FileName, FolderPath, ProcessCommandLine,
+        InitiatingProcessFileName, InitiatingProcessFolderPath, InitiatingProcessCommandLine
