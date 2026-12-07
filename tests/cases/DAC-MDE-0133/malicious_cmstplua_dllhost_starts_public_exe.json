@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_uac_bypass_cmstp_com_object_access.yml",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "malicious",
+  "variant": "XiSe RAT: SysWOW64 dllhost.exe /Processid:{3E5FC7F9-...} starts C:\\Users\\Public\\UserOOBEBrokeu.exe",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T08:00:00Z",
+      "DeviceId": "dev1",
+      "DeviceName": "host1",
+      "AccountName": "admin1",
+      "FileName": "UserOOBEBrokeu.exe",
+      "FolderPath": "C:\\Users\\Public\\UserOOBEBrokeu.exe",
+      "ProcessCommandLine": "C:\\Users\\Public\\UserOOBEBrokeu.exe",
+      "ProcessIntegrityLevel": "High",
+      "InitiatingProcessFileName": "dllhost.exe",
+      "InitiatingProcessCommandLine": "C:\\Windows\\SysWOW64\\dllhost.exe /Processid:{3E5FC7F9-9A51-4367-9063-A120244FBEC7}",
+      "InitiatingProcessParentFileName": "svchost.exe"
+    }
+  ]
+}

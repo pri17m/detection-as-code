@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_uac_bypass_cmstp_com_object_access.yml",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "benign",
+  "variant": "dllhost.exe COM surrogate with an unrelated CLSID starting a child",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T09:00:00Z",
+      "DeviceId": "dev2",
+      "DeviceName": "host2",
+      "AccountName": "user2",
+      "FileName": "WerFault.exe",
+      "FolderPath": "C:\\Windows\\System32\\WerFault.exe",
+      "ProcessCommandLine": "C:\\Windows\\system32\\WerFault.exe -u -p 1234",
+      "ProcessIntegrityLevel": "Medium",
+      "InitiatingProcessFileName": "dllhost.exe",
+      "InitiatingProcessCommandLine": "C:\\Windows\\system32\\DllHost.exe /Processid:{AB8902B4-09CA-4BB6-B78D-A8F59079A8D5}",
+      "InitiatingProcessParentFileName": "svchost.exe"
+    }
+  ]
+}

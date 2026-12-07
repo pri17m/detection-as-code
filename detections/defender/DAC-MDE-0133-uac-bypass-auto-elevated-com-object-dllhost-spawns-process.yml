@@ -1,0 +1,59 @@
+id: DAC-MDE-0133
+title: 'UAC bypass: dllhost.exe hosting an auto-elevating COM object (CMSTPLUA and similar) starts a process'
+description: 'Attack phase: privilege escalation right after initial execution. Unit 42 (2 Dec 2026) shows XiSe RAT restarting itself at high
+  integrity through C:\Windows\SysWOW64\dllhost.exe /Processid:{3E5FC7F9-9A51-4367-9063-A120244FBEC7} (the CMSTPLUA COM object); it then runs
+  the cmd.exe line that installs a rogue ManageEngine agent. DeviceProcessEvents where the initiating process is dllhost.exe and its command line
+  names one of the five auto-elevating COM CLSIDs SigmaHQ lists for this technique. The integrity-level test in the Sigma rule is not used because
+  Microsoft Learn does not enumerate ProcessIntegrityLevel values; the level is projected for triage. Clean-room KQL; the CLSID list is from SigmaHQ
+  (DRL 1.1, cited). UNTESTED against live data; telemetry_validated false. FP rates not measured.'
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - privilege-escalation
+  techniques:
+  - T1548.002
+severity: high
+false_positives:
+- Legitimate Connection Manager (CMSTP) profile installs; SigmaHQ rates this 'unlikely in modern enterprise environments'. Rates not measured
+  here.
+- Windows UI components that legitimately use the listed COM objects (for example Color Management, Security and Maintenance) starting a child;
+  not documented by a source I opened, so treat any hit as needing triage.
+references:
+- https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_uac_bypass_cmstp_com_object_access.yml
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+- https://attack.mitre.org/techniques/T1548/002/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- AccountName
+- FileName
+- FolderPath
+- ProcessCommandLine
+- ProcessIntegrityLevel
+- InitiatingProcessFileName
+- InitiatingProcessCommandLine
+- InitiatingProcessParentFileName
+tags:
+- behavioural
+- clean-room
+- uac-bypass
+- windows
+query:
+  defender: |
+    let Lookback = 1d;
+    // Auto-elevating COM objects used for UAC bypass. CLSID list from SigmaHQ rule 4b60e6f2-bf39-47b4-b4ea-398e33cfe253:
+    // cmstplua.dll, CMLUAUTIL, EditionUpgradeManagerObj.dll, colorui.dll, wscui.cpl
+    DeviceProcessEvents
+    | where Timestamp > ago(Lookback)
+    | where InitiatingProcessFileName =~ "dllhost.exe"
+    | where InitiatingProcessCommandLine matches regex @"(?i)/processid:\{(3e5fc7f9-9a51-4367-9063-a120244fbec7|3e000d72-a845-4cd9-bd83-80c07c3b881f|bd54c901-076b-434e-b6c7-17c531f4ab41|d2e7041b-2927-42fb-8e9f-7ce93b6dc937|e9495b87-d950-4ab5-87a5-ff6d70bf3e90)\}"
+    | project Timestamp, DeviceId, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, ProcessIntegrityLevel,
+        InitiatingProcessCommandLine, InitiatingProcessParentFileName
