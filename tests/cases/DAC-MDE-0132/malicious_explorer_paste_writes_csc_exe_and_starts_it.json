@@ -1,0 +1,53 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-03-ClickFix-Activity-for-Olympic-RAT.txt ; https://www.cynet.com/blog/warden-stealer-changes-up-clickfix-kits/",
+  "platform": "defender",
+  "tables": [
+    "DeviceFileEvents",
+    "DeviceProcessEvents"
+  ],
+  "label": "malicious",
+  "variant": "Olympic RAT style: explorer.exe -> powershell with obfuscated inline command; writes %LOCALAPPDATA%\\Microsoft\\Windows\\csc.exe and starts it 4 s later",
+  "expect_alert": true,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-03T09:00:00Z",
+      "DeviceId": "dev1",
+      "DeviceName": "host1",
+      "AccountName": "user1",
+      "FileName": "powershell.exe",
+      "FolderPath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ProcessId": 4242,
+      "ProcessCommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -w h -c \"$a=[char[]](83,121,115);...\" (synthetic)",
+      "InitiatingProcessFileName": "explorer.exe",
+      "InitiatingProcessId": 1000
+    },
+    {
+      "_table": "DeviceFileEvents",
+      "Timestamp": "2026-12-03T09:00:20Z",
+      "DeviceId": "dev1",
+      "ActionType": "FileCreated",
+      "FileName": "csc.exe",
+      "FolderPath": "C:\\Users\\user1\\AppData\\Local\\Microsoft\\Windows\\csc.exe",
+      "InitiatingProcessFileName": "powershell.exe",
+      "InitiatingProcessId": 4242,
+      "InitiatingProcessParentFileName": "explorer.exe"
+    },
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-03T09:00:24Z",
+      "DeviceId": "dev1",
+      "DeviceName": "host1",
+      "AccountName": "user1",
+      "FileName": "csc.exe",
+      "FolderPath": "C:\\Users\\user1\\AppData\\Local\\Microsoft\\Windows\\csc.exe",
+      "ProcessId": 5150,
+      "ProcessCommandLine": "\"C:\\Users\\user1\\AppData\\Local\\Microsoft\\Windows\\csc.exe\"",
+      "InitiatingProcessFileName": "powershell.exe",
+      "InitiatingProcessId": 4242,
+      "InitiatingProcessParentFileName": "explorer.exe"
+    }
+  ]
+}

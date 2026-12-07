@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-03-ClickFix-Activity-for-Olympic-RAT.txt ; https://www.cynet.com/blog/warden-stealer-changes-up-clickfix-kits/",
+  "platform": "defender",
+  "tables": [
+    "DeviceFileEvents",
+    "DeviceProcessEvents"
+  ],
+  "label": "near_miss",
+  "variant": "Pasted shell writes an EXE but never starts it",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-03T11:00:00Z",
+      "DeviceId": "dev3",
+      "DeviceName": "host3",
+      "AccountName": "user3",
+      "FileName": "powershell.exe",
+      "FolderPath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ProcessId": 900,
+      "ProcessCommandLine": "powershell.exe -c \"...\" (synthetic)",
+      "InitiatingProcessFileName": "explorer.exe",
+      "InitiatingProcessId": 1000
+    },
+    {
+      "_table": "DeviceFileEvents",
+      "Timestamp": "2026-12-03T11:00:10Z",
+      "DeviceId": "dev3",
+      "ActionType": "FileCreated",
+      "FileName": "fsc.exe",
+      "FolderPath": "C:\\Users\\user3\\AppData\\Local\\Microsoft\\Windows\\fsc.exe",
+      "InitiatingProcessFileName": "powershell.exe",
+      "InitiatingProcessId": 900,
+      "InitiatingProcessParentFileName": "explorer.exe"
+    }
+  ]
+}
