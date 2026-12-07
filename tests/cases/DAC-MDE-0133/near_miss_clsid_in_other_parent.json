@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-02-Disk-image-uses-Side-Loading-and-Steganography-for-XiSe-RAT-leading-to-an-RMM-Agent.txt ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_uac_bypass_cmstp_com_object_access.yml",
+  "platform": "defender",
+  "tables": [
+    "DeviceProcessEvents"
+  ],
+  "label": "near_miss",
+  "variant": "CMSTPLUA CLSID appears in a non-dllhost parent command line (e.g. a research script printing it)",
+  "expect_alert": false,
+  "result": "not run (no KQL runner in this repo); expected outcome reasoned from the query, not executed",
+  "events": [
+    {
+      "_table": "DeviceProcessEvents",
+      "Timestamp": "2026-12-02T10:00:00Z",
+      "DeviceId": "dev3",
+      "DeviceName": "host3",
+      "AccountName": "user3",
+      "FileName": "notepad.exe",
+      "FolderPath": "C:\\Windows\\System32\\notepad.exe",
+      "ProcessCommandLine": "notepad.exe notes.txt",
+      "ProcessIntegrityLevel": "Medium",
+      "InitiatingProcessFileName": "powershell.exe",
+      "InitiatingProcessCommandLine": "powershell.exe -c \"echo /Processid:{3E5FC7F9-9A51-4367-9063-A120244FBEC7}\"",
+      "InitiatingProcessParentFileName": "explorer.exe"
+    }
+  ]
+}
