@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh750728(v=ws.11)",
+  "platform": "splunk",
+  "label": "near_miss",
+  "variant": "temp staging path shared, but only to a named group (classic WinEventLog:Security field names)",
+  "expect_alert": false,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "sourcetype": "WinEventLog:Security",
+  "EventCode": 4688,
+  "host": "DC01.contoso.local",
+  "New_Process_Name": "C:\\Windows\\System32\\net.exe",
+  "Creator_Process_Name": "C:\\Windows\\System32\\cmd.exe",
+  "Process_Command_Line": "net share stage=C:\\Temp\\stage /grant:CONTOSO\\Backup-Ops,FULL",
+  "SubjectUserName": "svc-stage"
+}

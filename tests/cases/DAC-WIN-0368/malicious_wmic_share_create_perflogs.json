@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-share",
+  "platform": "splunk",
+  "label": "malicious",
+  "variant": "wmic share call create over PerfLogs; Win32_Share.Create with no Access descriptor gives Everyone read (argument order in this synthetic line is not verified; the rule does not depend on it) (Sysmon EventCode 1 field names)",
+  "expect_alert": true,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: alert (wmic_share_create), matches expectation",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+  "EventCode": 1,
+  "host": "DC01.contoso.local",
+  "Image": "C:\\Windows\\System32\\wbem\\WMIC.exe",
+  "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+  "CommandLine": "wmic share call create \"\", \"\", \"\", \"pl\", \"\", \"C:\\PerfLogs\\pl\", 0",
+  "User": "CONTOSO\\svc-stage"
+}

@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1070.005/T1070.005.yaml",
+  "platform": "splunk",
+  "label": "near_miss",
+  "variant": "Atomic Red Team T1070.005 test 14c38f32 shape: share created with /REMARK and /CACHE but no /grant and no staging path (Security 4688 XML field names)",
+  "expect_alert": false,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "sourcetype": "XmlWinEventLog:Security",
+  "EventCode": 4688,
+  "host": "DC01.contoso.local",
+  "NewProcessName": "C:\\Windows\\System32\\net.exe",
+  "ParentProcessName": "C:\\Windows\\System32\\cmd.exe",
+  "CommandLine": "net share test=\\\\test\\share /REMARK:\"test share\" /CACHE:No",
+  "SubjectUserName": "svc-stage"
+}

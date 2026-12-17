@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://cloud.google.com/blog/topics/threat-intelligence/unc2596-cuba-ransomware ; https://www.microsoft.com/en-us/security/blog/2022/10/18/defenders-beware-a-case-for-post-ransomware-investigations/",
+  "platform": "splunk",
+  "label": "malicious",
+  "variant": "drive root shared to everyone with FULL, as in the Cuba ransomware shar.bat / open.bat scripts (Sysmon EventCode 1 field names)",
+  "expect_alert": true,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: alert (net_share_grant), matches expectation",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+  "EventCode": 1,
+  "host": "DC01.contoso.local",
+  "Image": "C:\\Windows\\System32\\net.exe",
+  "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+  "CommandLine": "net  share C=C:\\ /grant:everyone,FULL",
+  "User": "CONTOSO\\svc-stage"
+}

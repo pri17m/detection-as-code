@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-share",
+  "platform": "splunk",
+  "label": "malicious",
+  "variant": "PowerShell Invoke-CimMethod Win32_Share Create over Windows\\Temp with no Access descriptor (classic WinEventLog:Security field names)",
+  "expect_alert": true,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: alert (win32_share_create), matches expectation",
+  "sourcetype": "WinEventLog:Security",
+  "EventCode": 4688,
+  "host": "DC01.contoso.local",
+  "New_Process_Name": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+  "Creator_Process_Name": "C:\\Windows\\explorer.exe",
+  "Process_Command_Line": "pwsh.exe -c \"Invoke-CimMethod -ClassName Win32_Share -MethodName Create -Arguments @{Path='C:\\Windows\\Temp\\x';Name='x';Type=[uint32]0}\"",
+  "SubjectUserName": "svc-stage"
+}

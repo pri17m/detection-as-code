@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh750728(v=ws.11) ; https://falconforce.nl/falconfriday-monitoring-for-public-shares-0xff1a/",
+  "platform": "splunk",
+  "label": "malicious",
+  "variant": "net1.exe started directly by cmd.exe, Users\\Public folder, Authenticated Users with CHANGE (classic WinEventLog:Security field names)",
+  "expect_alert": true,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: alert (net_share_grant), matches expectation",
+  "sourcetype": "WinEventLog:Security",
+  "EventCode": 4688,
+  "host": "DC01.contoso.local",
+  "New_Process_Name": "C:\\Windows\\System32\\net1.exe",
+  "Creator_Process_Name": "C:\\Windows\\System32\\cmd.exe",
+  "Process_Command_Line": "net1  share pub=\"C:\\Users\\Public\\Documents\" /grant:\"Authenticated Users\",CHANGE",
+  "SubjectUserName": "svc-stage"
+}

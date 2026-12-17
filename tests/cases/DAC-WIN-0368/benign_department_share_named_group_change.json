@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh750728(v=ws.11)",
+  "platform": "splunk",
+  "label": "benign",
+  "variant": "admin creates a department share for a named domain group (documented net share /grant usage) (Security 4688 XML field names)",
+  "expect_alert": false,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "sourcetype": "XmlWinEventLog:Security",
+  "EventCode": 4688,
+  "host": "DC01.contoso.local",
+  "NewProcessName": "C:\\Windows\\System32\\net.exe",
+  "ParentProcessName": "C:\\Windows\\System32\\cmd.exe",
+  "CommandLine": "net share Finance=D:\\Shares\\Finance /grant:CONTOSO\\Finance-RW,CHANGE",
+  "SubjectUserName": "svc-stage"
+}

@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare",
+  "platform": "splunk",
+  "label": "malicious",
+  "variant": "PowerShell New-SmbShare over a ProgramData folder with -FullAccess Everyone (Security 4688 XML field names)",
+  "expect_alert": true,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: alert (new_smbshare_grant), matches expectation",
+  "sourcetype": "XmlWinEventLog:Security",
+  "EventCode": 4688,
+  "host": "DC01.contoso.local",
+  "NewProcessName": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "ParentProcessName": "C:\\Windows\\System32\\cmd.exe",
+  "CommandLine": "powershell.exe -NoProfile -Command \"New-SmbShare -Name drop -Path C:\\ProgramData\\drop -FullAccess Everyone\"",
+  "SubjectUserName": "svc-stage"
+}
