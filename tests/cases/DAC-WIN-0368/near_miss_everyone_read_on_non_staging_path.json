@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare ; https://falconforce.nl/falconfriday-monitoring-for-public-shares-0xff1a/",
+  "platform": "splunk",
+  "label": "near_miss",
+  "variant": "Everyone READ on D:\\Public (Microsoft Learn example path); permissive but not a temp/staging/root path, so not matched (known gap, see REVIEW.md) (Sysmon EventCode 1 field names)",
+  "expect_alert": false,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+  "EventCode": 1,
+  "host": "DC01.contoso.local",
+  "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "ParentImage": "C:\\Windows\\explorer.exe",
+  "CommandLine": "powershell.exe -Command \"New-SmbShare -Name Public -Path D:\\Public -ReadAccess Everyone\"",
+  "User": "CONTOSO\\svc-stage"
+}

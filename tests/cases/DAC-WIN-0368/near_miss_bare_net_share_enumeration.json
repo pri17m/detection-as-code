@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://attack.mitre.org/techniques/T1135/",
+  "platform": "splunk",
+  "label": "near_miss",
+  "variant": "bare net share lists local shares (ATT&CK T1135 procedure); no create, no grant (classic WinEventLog:Security field names)",
+  "expect_alert": false,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "sourcetype": "WinEventLog:Security",
+  "EventCode": 4688,
+  "host": "DC01.contoso.local",
+  "New_Process_Name": "C:\\Windows\\System32\\net.exe",
+  "Creator_Process_Name": "C:\\Windows\\System32\\cmd.exe",
+  "Process_Command_Line": "net share",
+  "SubjectUserName": "svc-stage"
+}

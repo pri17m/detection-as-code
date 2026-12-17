@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare",
+  "platform": "splunk",
+  "label": "benign",
+  "variant": "Microsoft Learn New-SmbShare example 1 shape: D:\\Public with FullAccess for named accounts only (Sysmon EventCode 1 field names)",
+  "expect_alert": false,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+  "EventCode": 1,
+  "host": "DC01.contoso.local",
+  "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "ParentImage": "C:\\Windows\\explorer.exe",
+  "CommandLine": "powershell.exe -Command \"New-SmbShare -Name VMSFiles -Path D:\\Public -FullAccess Contoso\\Administrator\"",
+  "User": "CONTOSO\\svc-stage"
+}

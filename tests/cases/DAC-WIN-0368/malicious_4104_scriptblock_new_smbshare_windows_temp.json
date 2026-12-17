@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare ; https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows ; https://github.com/splunk/security_content/blob/develop/detections/endpoint/powershell_4104_hunting.yml",
+  "platform": "splunk",
+  "label": "malicious",
+  "variant": "share created inside a .ps1 (not visible on the process command line); 4104 script block text shows New-SmbShare -ReadAccess Everyone over Windows\\Temp",
+  "expect_alert": true,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: alert (new_smbshare_grant), matches expectation",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-PowerShell/Operational",
+  "EventCode": 4104,
+  "host": "DC01.contoso.local",
+  "ScriptBlockText": "$p = 'C:\\Windows\\Temp\\out'\nNew-Item -ItemType Directory -Path $p -Force | Out-Null\nNew-SmbShare -Name out -Path 'C:\\Windows\\Temp\\out' -ReadAccess 'Everyone'",
+  "UserId": "CONTOSO\\svc-stage"
+}

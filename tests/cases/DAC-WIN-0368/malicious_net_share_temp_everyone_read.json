@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh750728(v=ws.11) ; https://attack.mitre.org/techniques/T1074/001/",
+  "platform": "splunk",
+  "label": "malicious",
+  "variant": "script host runs net.exe to share a temp staging folder to Everyone with READ (credential-dump staging pattern) (Security 4688 XML field names)",
+  "expect_alert": true,
+  "result": "not run (no Splunk runner). Python mirror of the rule logic applied to these events: alert (net_share_grant), matches expectation",
+  "sourcetype": "XmlWinEventLog:Security",
+  "EventCode": 4688,
+  "host": "DC01.contoso.local",
+  "NewProcessName": "C:\\Windows\\System32\\net.exe",
+  "ParentProcessName": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "CommandLine": "\"C:\\Windows\\system32\\net.exe\" share stage=C:\\Temp\\stage /grant:Everyone,READ",
+  "SubjectUserName": "svc-stage"
+}
