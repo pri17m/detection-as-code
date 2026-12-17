@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare ; https://falconforce.nl/falconfriday-monitoring-for-public-shares-0xff1a/",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "near_miss",
+  "variant": "Everyone READ on D:\\Public (Microsoft Learn example path); permissive but not a temp/staging/root path, so not matched (known gap, see REVIEW.md)",
+  "expect_alert": false,
+  "result": "not run (no Advanced Hunting runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-10T08:20:00Z",
+      "DeviceId": "synthetic-device-dc01",
+      "DeviceName": "dc01.contoso.local",
+      "AccountDomain": "contoso",
+      "AccountName": "svc-stage",
+      "FileName": "powershell.exe",
+      "FolderPath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ProcessCommandLine": "powershell.exe -Command \"New-SmbShare -Name Public -Path D:\\Public -ReadAccess Everyone\"",
+      "InitiatingProcessFileName": "explorer.exe",
+      "InitiatingProcessCommandLine": "explorer.exe",
+      "InitiatingProcessParentFileName": "explorer.exe",
+      "ReportId": 1010
+    }
+  ]
+}

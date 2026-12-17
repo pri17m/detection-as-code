@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-share",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "malicious",
+  "variant": "wmic share call create over PerfLogs; Win32_Share.Create with no Access descriptor gives Everyone read (argument order in this synthetic line is not verified; the rule does not depend on it)",
+  "expect_alert": true,
+  "result": "not run (no Advanced Hunting runner). Python mirror of the rule logic applied to these events: alert (wmic_share_create), matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-10T08:14:00Z",
+      "DeviceId": "synthetic-device-dc01",
+      "DeviceName": "dc01.contoso.local",
+      "AccountDomain": "contoso",
+      "AccountName": "svc-stage",
+      "FileName": "WMIC.exe",
+      "FolderPath": "C:\\Windows\\System32\\wbem\\WMIC.exe",
+      "ProcessCommandLine": "wmic share call create \"\", \"\", \"\", \"pl\", \"\", \"C:\\PerfLogs\\pl\", 0",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe",
+      "InitiatingProcessParentFileName": "explorer.exe",
+      "ReportId": 1004
+    }
+  ]
+}
