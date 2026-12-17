@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh750728(v=ws.11)",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "near_miss",
+  "variant": "temp staging path shared, but only to a named group",
+  "expect_alert": false,
+  "result": "not run (no Advanced Hunting runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-10T08:21:00Z",
+      "DeviceId": "synthetic-device-dc01",
+      "DeviceName": "dc01.contoso.local",
+      "AccountDomain": "contoso",
+      "AccountName": "svc-stage",
+      "FileName": "net.exe",
+      "FolderPath": "C:\\Windows\\System32\\net.exe",
+      "ProcessCommandLine": "net share stage=C:\\Temp\\stage /grant:CONTOSO\\Backup-Ops,FULL",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe",
+      "InitiatingProcessParentFileName": "explorer.exe",
+      "ReportId": 1011
+    }
+  ]
+}

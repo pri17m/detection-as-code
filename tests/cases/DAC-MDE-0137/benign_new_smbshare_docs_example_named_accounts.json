@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "benign",
+  "variant": "Microsoft Learn New-SmbShare example 1 shape: D:\\Public with FullAccess for named accounts only",
+  "expect_alert": false,
+  "result": "not run (no Advanced Hunting runner). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-10T08:17:00Z",
+      "DeviceId": "synthetic-device-dc01",
+      "DeviceName": "dc01.contoso.local",
+      "AccountDomain": "contoso",
+      "AccountName": "svc-stage",
+      "FileName": "powershell.exe",
+      "FolderPath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ProcessCommandLine": "powershell.exe -Command \"New-SmbShare -Name VMSFiles -Path D:\\Public -FullAccess Contoso\\Administrator\"",
+      "InitiatingProcessFileName": "explorer.exe",
+      "InitiatingProcessCommandLine": "explorer.exe",
+      "InitiatingProcessParentFileName": "explorer.exe",
+      "ReportId": 1007
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh750728(v=ws.11) ; https://falconforce.nl/falconfriday-monitoring-for-public-shares-0xff1a/",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "malicious",
+  "variant": "net1.exe started directly by cmd.exe, Users\\Public folder, Authenticated Users with CHANGE",
+  "expect_alert": true,
+  "result": "not run (no Advanced Hunting runner). Python mirror of the rule logic applied to these events: alert (net_share_grant), matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-10T08:12:00Z",
+      "DeviceId": "synthetic-device-dc01",
+      "DeviceName": "dc01.contoso.local",
+      "AccountDomain": "contoso",
+      "AccountName": "svc-stage",
+      "FileName": "net1.exe",
+      "FolderPath": "C:\\Windows\\System32\\net1.exe",
+      "ProcessCommandLine": "net1  share pub=\"C:\\Users\\Public\\Documents\" /grant:\"Authenticated Users\",CHANGE",
+      "InitiatingProcessFileName": "cmd.exe",
+      "InitiatingProcessCommandLine": "cmd.exe",
+      "InitiatingProcessParentFileName": "explorer.exe",
+      "ReportId": 1002
+    }
+  ]
+}
