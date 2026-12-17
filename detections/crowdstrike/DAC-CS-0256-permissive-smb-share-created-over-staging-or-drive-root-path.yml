@@ -1,0 +1,81 @@
+id: DAC-CS-0256
+title: 'Falcon: permissive SMB share (Everyone or Authenticated Users) created over a temp, staging or drive-root path'
+description: 'Attack phase: collection / staging before exfiltration or lateral access. An admin-level actor exposes a temp,
+  staging or credential-dump folder (or a whole drive) as an SMB share readable by every account, then pulls the files from
+  another host over SMB. Matches four ways to create the share when the command also points at \Temp, \Tmp, \Users\Public,
+  \ProgramData, \PerfLogs, \AppData\, $Recycle.Bin or a drive root: (1) net.exe / net1.exe share name=path with /grant:Everyone
+  or Authenticated Users and READ, CHANGE or FULL; (2) PowerShell New-SmbShare with -FullAccess, -ChangeAccess or -ReadAccess
+  Everyone or Authenticated Users; (3) PowerShell Win32_Share Create and (4) wmic share call create, where Microsoft documents
+  that a missing Access descriptor gives Everyone read. Mandiant (UNC2596 shar.bat) and Microsoft (open.bat) show Cuba ransomware
+  running net share <drive>=<drive>:\ /grant:everyone,FULL. Bare ''net share'' (share discovery, T1135) is not matched. Telemetry:
+  Falcon ProcessRollup2 (ImageFileName, CommandLine, ParentBaseFileName); a share created inside a .ps1 file is not on the
+  command line and is a known gap. net1.exe started by net.exe is dropped so one command gives one alert. UNTESTED against
+  live telemetry; telemetry_validated false. FP rates are not measured.'
+author: DaC
+status: experimental
+platforms:
+- crowdstrike
+severity: high
+mitre:
+  tactics:
+  - collection
+  - lateral-movement
+  techniques:
+  - T1074.001
+  - T1021.002
+sourcetypes:
+- falcon:process
+required_fields:
+- '#event_simpleName'
+- event_platform
+- aid
+- ComputerName
+- UserName
+- ImageFileName
+- CommandLine
+- ParentBaseFileName
+telemetry_validated: false
+false_positives:
+- Admins or deployment scripts that temporarily share C:\Temp, ProgramData or a drive root to Everyone to move files between
+  hosts. Confirm the account, the host role and whether the share was removed soon after; allowlist named scripts after review.
+  Volume not measured.
+- Software installers that create a public share under ProgramData. None was found in public documentation; treat as a possible
+  tuning point. Volume not measured.
+- Lab or golden-image build scripts. Exclude by host group after a baseline.
+references:
+- https://cloud.google.com/blog/topics/threat-intelligence/unc2596-cuba-ransomware
+- https://www.microsoft.com/en-us/security/blog/2022/10/18/defenders-beware-a-case-for-post-ransomware-investigations/
+- https://falconforce.nl/falconfriday-monitoring-for-public-shares-0xff1a/
+- https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh750728(v=ws.11)
+- https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare
+- https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-share
+- https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1070.005/T1070.005.yaml
+- https://attack.mitre.org/techniques/T1074/001/
+- https://attack.mitre.org/techniques/T1021/002/
+- https://attack.mitre.org/techniques/T1135/
+- https://github.com/CrowdStrike/logscale-community-content/blob/main/Queries-Only/Helpful-CQL-Queries/ProcessRollup2%20Curation.md
+- https://github.com/CrowdStrike/logscale-community-content/blob/main/Queries-Only/Helpful-CQL-Queries/Two%20whoami%20Commands%20Run.md
+tags:
+- behavioural
+- clean-room
+- smb-share
+- staging
+- lolbin:net
+- parity:DAC-WIN-0368
+- parity:DAC-MDE-0137
+query:
+  crowdstrike: |
+    #event_simpleName=ProcessRollup2 event_platform=Win
+    | ImageFileName=/\\(net1?|powershell|pwsh|wmic)\.exe$/i
+    | CommandLine=/(\\temp(\\|["'\s]|$)|\\tmp(\\|["'\s]|$)|\\users\\public(\\|["'\s]|$)|\\programdata(\\|["'\s]|$)|\\perflogs(\\|["'\s]|$)|\\appdata\\|\\\$recycle\.bin|[=\s'"][a-z]:\\?(["'\s,]|$))/i
+    | case {
+        ImageFileName=/\\net1\.exe$/i ParentBaseFileName=/^net\.exe$/i | Branch := "none";
+        ImageFileName=/\\net1?\.exe$/i CommandLine=/share\s+("[^"]+"|[^\s="]+)=/i CommandLine=/\/grant:\s*"?(everyone|authenticated users)"?\s*,\s*"?(read|change|full)/i | Branch := "net_share_grant";
+        ImageFileName=/\\(powershell|pwsh)\.exe$/i CommandLine=/new-smbshare/i CommandLine=/-(full|change|read)\w*[\s:]+[^-|;]*(everyone|authenticated users)/i | Branch := "new_smbshare_grant";
+        ImageFileName=/\\(powershell|pwsh)\.exe$/i CommandLine=/win32_share/i CommandLine=/create/i | Branch := "win32_share_create";
+        ImageFileName=/\\wmic\.exe$/i CommandLine=/share\s+call\s+create/i | Branch := "wmic_share_create";
+        * | Branch := "none";
+      }
+    | Branch != "none"
+    | table([@timestamp, aid, ComputerName, UserName, Branch, ImageFileName, CommandLine, ParentBaseFileName])
