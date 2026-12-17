@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh750728(v=ws.11)",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "benign",
+  "variant": "admin creates a department share for a named domain group (documented net share /grant usage)",
+  "expect_alert": false,
+  "result": "not run (no LogScale runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "@timestamp": "2026-12-10T08:16:00Z",
+      "aid": "synthetic-aid-dc01",
+      "ComputerName": "DC01",
+      "event_platform": "Win",
+      "#event_simpleName": "ProcessRollup2",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\net.exe",
+      "ParentBaseFileName": "cmd.exe",
+      "CommandLine": "net share Finance=D:\\Shares\\Finance /grant:CONTOSO\\Finance-RW,CHANGE",
+      "UserName": "svc-stage"
+    }
+  ]
+}

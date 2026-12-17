@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-share",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "malicious",
+  "variant": "wmic share call create over PerfLogs; Win32_Share.Create with no Access descriptor gives Everyone read (argument order in this synthetic line is not verified; the rule does not depend on it)",
+  "expect_alert": true,
+  "result": "not run (no LogScale runner in this repo). Python mirror of the rule logic applied to these events: alert (wmic_share_create), matches expectation",
+  "events": [
+    {
+      "@timestamp": "2026-12-10T08:14:00Z",
+      "aid": "synthetic-aid-dc01",
+      "ComputerName": "DC01",
+      "event_platform": "Win",
+      "#event_simpleName": "ProcessRollup2",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\wbem\\WMIC.exe",
+      "ParentBaseFileName": "cmd.exe",
+      "CommandLine": "wmic share call create \"\", \"\", \"\", \"pl\", \"\", \"C:\\PerfLogs\\pl\", 0",
+      "UserName": "svc-stage"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://attack.mitre.org/techniques/T1135/",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "near_miss",
+  "variant": "bare net share lists local shares (ATT&CK T1135 procedure); no create, no grant",
+  "expect_alert": false,
+  "result": "not run (no LogScale runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "@timestamp": "2026-12-10T08:18:00Z",
+      "aid": "synthetic-aid-dc01",
+      "ComputerName": "DC01",
+      "event_platform": "Win",
+      "#event_simpleName": "ProcessRollup2",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\net.exe",
+      "ParentBaseFileName": "cmd.exe",
+      "CommandLine": "net share",
+      "UserName": "svc-stage"
+    }
+  ]
+}

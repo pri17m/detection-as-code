@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "malicious",
+  "variant": "PowerShell New-SmbShare over a ProgramData folder with -FullAccess Everyone",
+  "expect_alert": true,
+  "result": "not run (no LogScale runner in this repo). Python mirror of the rule logic applied to these events: alert (new_smbshare_grant), matches expectation",
+  "events": [
+    {
+      "@timestamp": "2026-12-10T08:13:00Z",
+      "aid": "synthetic-aid-dc01",
+      "ComputerName": "DC01",
+      "event_platform": "Win",
+      "#event_simpleName": "ProcessRollup2",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ParentBaseFileName": "cmd.exe",
+      "CommandLine": "powershell.exe -NoProfile -Command \"New-SmbShare -Name drop -Path C:\\ProgramData\\drop -FullAccess Everyone\"",
+      "UserName": "svc-stage"
+    }
+  ]
+}

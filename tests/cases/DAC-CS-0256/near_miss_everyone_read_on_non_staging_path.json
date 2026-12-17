@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare ; https://falconforce.nl/falconfriday-monitoring-for-public-shares-0xff1a/",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "near_miss",
+  "variant": "Everyone READ on D:\\Public (Microsoft Learn example path); permissive but not a temp/staging/root path, so not matched (known gap, see REVIEW.md)",
+  "expect_alert": false,
+  "result": "not run (no LogScale runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "@timestamp": "2026-12-10T08:20:00Z",
+      "aid": "synthetic-aid-dc01",
+      "ComputerName": "DC01",
+      "event_platform": "Win",
+      "#event_simpleName": "ProcessRollup2",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ParentBaseFileName": "explorer.exe",
+      "CommandLine": "powershell.exe -Command \"New-SmbShare -Name Public -Path D:\\Public -ReadAccess Everyone\"",
+      "UserName": "svc-stage"
+    }
+  ]
+}

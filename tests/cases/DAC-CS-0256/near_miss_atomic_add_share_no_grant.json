@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1070.005/T1070.005.yaml",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "near_miss",
+  "variant": "Atomic Red Team T1070.005 test 14c38f32 shape: share created with /REMARK and /CACHE but no /grant and no staging path",
+  "expect_alert": false,
+  "result": "not run (no LogScale runner in this repo). Python mirror of the rule logic applied to these events: no alert, matches expectation",
+  "events": [
+    {
+      "@timestamp": "2026-12-10T08:19:00Z",
+      "aid": "synthetic-aid-dc01",
+      "ComputerName": "DC01",
+      "event_platform": "Win",
+      "#event_simpleName": "ProcessRollup2",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\net.exe",
+      "ParentBaseFileName": "cmd.exe",
+      "CommandLine": "net share test=\\\\test\\share /REMARK:\"test share\" /CACHE:No",
+      "UserName": "svc-stage"
+    }
+  ]
+}
