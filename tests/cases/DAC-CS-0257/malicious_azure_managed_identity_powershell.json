@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://www.sysdig.com/blog/teamtnt-aws-credentials ; https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html ; https://cloud.google.com/compute/docs/access/authenticate-workloads ; https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-to-use-vm-token ; https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html",
+  "platform": "crowdstrike",
+  "table": "ProcessRollup2",
+  "label": "malicious",
+  "variant": "Windows VM: PowerShell requests a managed identity token",
+  "expect_alert": true,
+  "result": "not run (no LogScale runner in this repo). Local TypeScript stand-in of the CQL regex: 1 row(s), matches expectation",
+  "events": [
+    {
+      "@timestamp": "2026-12-20T13:00:00Z",
+      "#event_simpleName": "ProcessRollup2",
+      "aid": "synthetic-aid-node07",
+      "ComputerName": "node07",
+      "event_platform": "Win",
+      "ParentProcessId": "1001",
+      "TargetProcessId": "1002",
+      "ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "CommandLine": "powershell -c \"Invoke-RestMethod -Headers @{Metadata='true'} -Uri 'http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://management.azure.com/'\"",
+      "ParentBaseFileName": "cmd.exe"
+    }
+  ]
+}

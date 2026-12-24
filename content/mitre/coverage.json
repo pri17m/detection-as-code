@@ -1,11 +1,11 @@
 {
   "summary": {
-    "detections_total": 944,
-    "detections_with_mitre": 944,
+    "detections_total": 945,
+    "detections_with_mitre": 945,
     "detections_with_mitre_percent": 100.0,
     "unique_techniques": 230,
     "platform_counts": {
-      "crowdstrike": 172,
+      "crowdstrike": 173,
       "defender": 111,
       "google_secops": 84,
       "splunk": 660
@@ -1355,6 +1355,7 @@
     "T1552.005": [
       "DAC-AWS-0050",
       "DAC-AWS-0051",
+      "DAC-CS-0257",
       "DAC-MDE-0090"
     ],
     "T1552.006": [
