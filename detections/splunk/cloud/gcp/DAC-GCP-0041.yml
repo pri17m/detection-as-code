@@ -1,0 +1,76 @@
+id: DAC-GCP-0041
+title: 'GKE: exec into a pod, or list secrets, by system:anonymous or a Kubernetes service account'
+description: 'Attack phase: credential access and lateral movement inside a Kubernetes cluster after a workload foothold, a stolen service-account token or an anonymous-access misconfiguration. GKE Cloud Audit Logs (Splunk Add-on for Google Cloud Platform, Pub/Sub input) with methodName io.k8s.core.v1.pods.exec.create or io.k8s.core.v1.pods.exec.get (kubectl exec) or io.k8s.core.v1.secrets.list, where the caller (authenticationInfo.principalEmail) is system:anonymous or a Kubernetes service account (system:serviceaccount:<namespace>:<name>). Workload identities rarely exec into other pods, and anonymous callers should not reach either API. Aqua documented RBAC Buster listing secrets through an API server that allowed anonymous requests. The Microsoft Threat Matrix for Kubernetes lists both "List Kubernetes secrets" and "Exec into container" as attacker techniques. Prebuilt GKE exec rules from other vendors drop system:* callers to focus on human users; this rule is the other half. secrets.list by kube-system service accounts (in-tree controllers) is excluded; pods/exec by them is not. Both allowed and forbidden attempts alert; the authorization decision is shown, so permission probing is visible. Both the Pub/Sub data.* wrapper and a bare LogEntry are handled with coalesce. Precondition: secrets.list is a Data Access audit log, which GKE does not write unless it is enabled. telemetry_validated false; FP rate not measured.'
+author: DaC
+status: experimental
+platforms:
+- splunk
+sourcetypes:
+- google:gcp:pubsub:message
+mitre:
+  tactics:
+  - credential-access
+  - execution
+  - discovery
+  techniques:
+  - T1552.007
+  - T1609
+  - T1613
+severity: high
+false_positives:
+- Operators and controllers that legitimately list secrets with their own service account (for example Argo CD application controller, cert-manager cainjector, external-secrets, Helm-based controllers, kube-state-metrics). Elastic's equivalent rule ships exclusions for several of these. Allowlist each principal after a baseline (not measured).
+- CI/CD runners that drive builds through pods/exec with a service account (for example the Jenkins Kubernetes plugin or GitLab Runner's Kubernetes executor; Elastic's exec rule excludes git-runners exec patterns). Allowlist the runner principal and namespace.
+- Backup or ops tooling that runs kubectl exec in-cluster with a service account. Allowlist after review.
+references:
+- https://www.aquasec.com/blog/leveraging-kubernetes-rbac-to-backdoor-clusters/
+- https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/List%20K8S%20secrets/
+- https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Exec%20into%20container/
+- https://docs.cloud.google.com/kubernetes-engine/docs/how-to/audit-logging
+- https://docs.cloud.google.com/kubernetes-engine/docs/concepts/audit-policy
+- https://kubernetes.io/docs/reference/access-authn-authz/authentication/
+- https://github.com/panther-labs/panther-analysis/blob/main/rules/gcp_k8s_rules/gcp_k8s_exec_into_pod.py
+- https://github.com/elastic/detection-rules/blob/main/rules/integrations/gcp/execution_gcp_gke_user_exec_into_pod.toml
+- https://github.com/elastic/detection-rules/blob/main/rules/integrations/gcp/credential_access_gcp_gke_secrets_list_unusual_source_asn.toml
+- https://github.com/elastic/detection-rules/blob/main/rules/integrations/kubernetes/credential_access_kubernetes_secrets_list_cluster_and_sensitive_namespaces.toml
+- https://github.com/SigmaHQ/sigma/blob/master/rules/application/kubernetes/audit/kubernetes_audit_secrets_enumeration.yml
+- https://github.com/splunk/security_content/blob/develop/macros/google_gcp_pubsub_message.yml
+- https://github.com/splunk/security_content/blob/develop/removed/detections/kubernetes_gcp_detect_suspicious_kubectl_calls.yml
+- https://attack.mitre.org/techniques/T1552/007/
+- https://attack.mitre.org/techniques/T1609/
+- https://attack.mitre.org/techniques/T1613/
+telemetry_validated: false
+required_fields:
+- data.protoPayload.methodName
+- data.protoPayload.authenticationInfo.principalEmail
+- data.protoPayload.resourceName
+- data.protoPayload.requestMetadata.callerIp
+- data.protoPayload.requestMetadata.callerSuppliedUserAgent
+- data.resource.labels.cluster_name
+- data.resource.labels.project_id
+- data.labels.authorization.k8s.io/decision
+tags:
+- gcp
+- gke
+- kubernetes
+- k8s-audit
+- behavioural
+- container
+query:
+  splunk: |
+    sourcetype="google:gcp:pubsub:message" ("io.k8s.core.v1.pods.exec.create" OR "io.k8s.core.v1.pods.exec.get" OR "io.k8s.core.v1.secrets.list")
+    | eval method=coalesce('data.protoPayload.methodName', 'protoPayload.methodName')
+    | eval principal=coalesce('data.protoPayload.authenticationInfo.principalEmail', 'protoPayload.authenticationInfo.principalEmail')
+    | eval resource_name=coalesce('data.protoPayload.resourceName', 'protoPayload.resourceName')
+    | eval caller_ip=coalesce('data.protoPayload.requestMetadata.callerIp', 'protoPayload.requestMetadata.callerIp')
+    | eval user_agent=coalesce('data.protoPayload.requestMetadata.callerSuppliedUserAgent', 'protoPayload.requestMetadata.callerSuppliedUserAgent')
+    | eval cluster=coalesce('data.resource.labels.cluster_name', 'resource.labels.cluster_name', "unknown")
+    | eval project=coalesce('data.resource.labels.project_id', 'resource.labels.project_id', "unknown")
+    | eval decision=coalesce('data.labels.authorization.k8s.io/decision', 'labels.authorization.k8s.io/decision', "unknown")
+    | where method IN ("io.k8s.core.v1.pods.exec.create", "io.k8s.core.v1.pods.exec.get", "io.k8s.core.v1.secrets.list")
+    | where principal="system:anonymous" OR like(principal, "system:serviceaccount:%")
+    | rex field=principal "^system:serviceaccount:(?<sa_namespace>[^:]+):(?<sa_name>[^:]+)$"
+    | where NOT (method="io.k8s.core.v1.secrets.list" AND coalesce(sa_namespace, "")="kube-system")
+    | rex field=resource_name "^core/v1/(namespaces/(?<target_namespace>[^/]+)/)?(?<target_resource>pods|secrets)(/(?<target_pod>[^/]+))?"
+    | eval scope=case(method!="io.k8s.core.v1.secrets.list", "pod_exec", isnull(target_namespace), "secrets_list_cluster_wide", isnull(sa_namespace), "secrets_list_anonymous", target_namespace!=sa_namespace, "secrets_list_other_namespace", true(), "secrets_list_own_namespace")
+    | stats min(_time) as firstTime max(_time) as lastTime count values(method) as method values(scope) as scope values(target_namespace) as target_namespace values(target_pod) as target_pod values(decision) as decision values(caller_ip) as caller_ip values(user_agent) as user_agent by project cluster principal
+    | sort 0 - count
