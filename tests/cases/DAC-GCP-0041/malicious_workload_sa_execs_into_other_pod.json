@@ -1,0 +1,43 @@
+{
+  "synthetic": true,
+  "source": "synthetic; field paths from https://github.com/splunk/security_content/blob/develop/removed/detections/kubernetes_gcp_detect_suspicious_kubectl_calls.yml (data.protoPayload.* under google:gcp:pubsub:message) and https://github.com/panther-labs/panther-analysis/blob/main/rules/gcp_k8s_rules/gcp_k8s_exec_into_pod.py (methodName, resourceName core/v1/namespaces/<ns>/pods/<pod>/exec); usernames per https://kubernetes.io/docs/reference/access-authn-authz/authentication/",
+  "platform": "splunk",
+  "sourcetype": "google:gcp:pubsub:message",
+  "label": "malicious",
+  "variant": "Stolen default SA token used to exec into a pod in another namespace",
+  "expect_alert": true,
+  "result": "not run by CI (no Splunk runner in this repo). Local TypeScript stand-in of the SPL logic: 1 row(s), matches expectation",
+  "events": [
+    {
+      "data": {
+        "protoPayload": {
+          "@type": "type.googleapis.com/google.cloud.audit.AuditLog",
+          "serviceName": "k8s.io",
+          "methodName": "io.k8s.core.v1.pods.exec.create",
+          "resourceName": "core/v1/namespaces/payments/pods/api-6f7d9/exec",
+          "authenticationInfo": {
+            "principalEmail": "system:serviceaccount:shop:default"
+          },
+          "requestMetadata": {
+            "callerIp": "203.0.113.50",
+            "callerSuppliedUserAgent": "kubectl/v1.30.2 (linux/amd64) kubernetes/synthetic"
+          }
+        },
+        "resource": {
+          "type": "k8s_cluster",
+          "labels": {
+            "cluster_name": "synthetic-cluster",
+            "project_id": "synthetic-project",
+            "location": "us-central1"
+          }
+        },
+        "labels": {
+          "authorization.k8s.io/decision": "allow"
+        },
+        "logName": "projects/synthetic-project/logs/cloudaudit.googleapis.com%2Fdata_access",
+        "timestamp": "2026-12-20T14:00:00Z"
+      },
+      "publish_time": "1766239200"
+    }
+  ]
+}
