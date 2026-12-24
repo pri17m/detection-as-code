@@ -1,0 +1,732 @@
+{
+  "synthetic": true,
+  "source": "derived from field paths in https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1110.003/okta_multiple_users_from_ip/okta_multiple_users_from_ip.log ; IPs from RFC 5737 documentation ranges, ASNs from RFC 5398 documentation range",
+  "platform": "splunk",
+  "sourcetype": "OktaIM2:log",
+  "label": "benign",
+  "variant": "12 remote users on home ISPs (6 IPs, 5 ASNs) each fail once and then sign in successfully in the same window",
+  "expect_alert": false,
+  "result": "not run by CI (no Splunk runner in this repo). Local TypeScript stand-in of the query logic: 0 row(s), matches expectation",
+  "events": [
+    {
+      "actor": {
+        "id": "synthetic-staff1",
+        "type": "User",
+        "alternateId": "staff1@example.com"
+      },
+      "client": {
+        "ipAddress": "198.51.100.11",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:00.000Z",
+      "securityContext": {
+        "asNumber": 64496,
+        "asOrg": "synthetic-home-isp-64496",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff1",
+        "type": "User",
+        "alternateId": "staff1@example.com"
+      },
+      "client": {
+        "ipAddress": "198.51.100.11",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:02.000Z",
+      "securityContext": {
+        "asNumber": 64496,
+        "asOrg": "synthetic-home-isp-64496",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff2",
+        "type": "User",
+        "alternateId": "staff2@example.com"
+      },
+      "client": {
+        "ipAddress": "198.51.100.27",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:04.000Z",
+      "securityContext": {
+        "asNumber": 64497,
+        "asOrg": "synthetic-home-isp-64497",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff2",
+        "type": "User",
+        "alternateId": "staff2@example.com"
+      },
+      "client": {
+        "ipAddress": "198.51.100.27",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:06.000Z",
+      "securityContext": {
+        "asNumber": 64497,
+        "asOrg": "synthetic-home-isp-64497",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff3",
+        "type": "User",
+        "alternateId": "staff3@example.com"
+      },
+      "client": {
+        "ipAddress": "203.0.113.40",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:08.000Z",
+      "securityContext": {
+        "asNumber": 64498,
+        "asOrg": "synthetic-home-isp-64498",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff3",
+        "type": "User",
+        "alternateId": "staff3@example.com"
+      },
+      "client": {
+        "ipAddress": "203.0.113.40",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:10.000Z",
+      "securityContext": {
+        "asNumber": 64498,
+        "asOrg": "synthetic-home-isp-64498",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff4",
+        "type": "User",
+        "alternateId": "staff4@example.com"
+      },
+      "client": {
+        "ipAddress": "203.0.113.77",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:12.000Z",
+      "securityContext": {
+        "asNumber": 64499,
+        "asOrg": "synthetic-home-isp-64499",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff4",
+        "type": "User",
+        "alternateId": "staff4@example.com"
+      },
+      "client": {
+        "ipAddress": "203.0.113.77",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:14.000Z",
+      "securityContext": {
+        "asNumber": 64499,
+        "asOrg": "synthetic-home-isp-64499",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff5",
+        "type": "User",
+        "alternateId": "staff5@example.com"
+      },
+      "client": {
+        "ipAddress": "192.0.2.15",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:16.000Z",
+      "securityContext": {
+        "asNumber": 64496,
+        "asOrg": "synthetic-home-isp-64496",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff5",
+        "type": "User",
+        "alternateId": "staff5@example.com"
+      },
+      "client": {
+        "ipAddress": "192.0.2.15",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:18.000Z",
+      "securityContext": {
+        "asNumber": 64496,
+        "asOrg": "synthetic-home-isp-64496",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff6",
+        "type": "User",
+        "alternateId": "staff6@example.com"
+      },
+      "client": {
+        "ipAddress": "192.0.2.88",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:20.000Z",
+      "securityContext": {
+        "asNumber": 64500,
+        "asOrg": "synthetic-home-isp-64500",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff6",
+        "type": "User",
+        "alternateId": "staff6@example.com"
+      },
+      "client": {
+        "ipAddress": "192.0.2.88",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:22.000Z",
+      "securityContext": {
+        "asNumber": 64500,
+        "asOrg": "synthetic-home-isp-64500",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff7",
+        "type": "User",
+        "alternateId": "staff7@example.com"
+      },
+      "client": {
+        "ipAddress": "198.51.100.11",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:24.000Z",
+      "securityContext": {
+        "asNumber": 64496,
+        "asOrg": "synthetic-home-isp-64496",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff7",
+        "type": "User",
+        "alternateId": "staff7@example.com"
+      },
+      "client": {
+        "ipAddress": "198.51.100.11",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:26.000Z",
+      "securityContext": {
+        "asNumber": 64496,
+        "asOrg": "synthetic-home-isp-64496",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff8",
+        "type": "User",
+        "alternateId": "staff8@example.com"
+      },
+      "client": {
+        "ipAddress": "198.51.100.27",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:28.000Z",
+      "securityContext": {
+        "asNumber": 64497,
+        "asOrg": "synthetic-home-isp-64497",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff8",
+        "type": "User",
+        "alternateId": "staff8@example.com"
+      },
+      "client": {
+        "ipAddress": "198.51.100.27",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:30.000Z",
+      "securityContext": {
+        "asNumber": 64497,
+        "asOrg": "synthetic-home-isp-64497",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff9",
+        "type": "User",
+        "alternateId": "staff9@example.com"
+      },
+      "client": {
+        "ipAddress": "203.0.113.40",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:32.000Z",
+      "securityContext": {
+        "asNumber": 64498,
+        "asOrg": "synthetic-home-isp-64498",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff9",
+        "type": "User",
+        "alternateId": "staff9@example.com"
+      },
+      "client": {
+        "ipAddress": "203.0.113.40",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:34.000Z",
+      "securityContext": {
+        "asNumber": 64498,
+        "asOrg": "synthetic-home-isp-64498",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff10",
+        "type": "User",
+        "alternateId": "staff10@example.com"
+      },
+      "client": {
+        "ipAddress": "203.0.113.77",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:36.000Z",
+      "securityContext": {
+        "asNumber": 64499,
+        "asOrg": "synthetic-home-isp-64499",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff10",
+        "type": "User",
+        "alternateId": "staff10@example.com"
+      },
+      "client": {
+        "ipAddress": "203.0.113.77",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:38.000Z",
+      "securityContext": {
+        "asNumber": 64499,
+        "asOrg": "synthetic-home-isp-64499",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff11",
+        "type": "User",
+        "alternateId": "staff11@example.com"
+      },
+      "client": {
+        "ipAddress": "192.0.2.15",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:40.000Z",
+      "securityContext": {
+        "asNumber": 64496,
+        "asOrg": "synthetic-home-isp-64496",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff11",
+        "type": "User",
+        "alternateId": "staff11@example.com"
+      },
+      "client": {
+        "ipAddress": "192.0.2.15",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:42.000Z",
+      "securityContext": {
+        "asNumber": 64496,
+        "asOrg": "synthetic-home-isp-64496",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff12",
+        "type": "User",
+        "alternateId": "staff12@example.com"
+      },
+      "client": {
+        "ipAddress": "192.0.2.88",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2026-12-20T10:00:44.000Z",
+      "securityContext": {
+        "asNumber": 64500,
+        "asOrg": "synthetic-home-isp-64500",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    },
+    {
+      "actor": {
+        "id": "synthetic-staff12",
+        "type": "User",
+        "alternateId": "staff12@example.com"
+      },
+      "client": {
+        "ipAddress": "192.0.2.88",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "SUCCESS",
+        "reason": null
+      },
+      "published": "2026-12-20T10:00:46.000Z",
+      "securityContext": {
+        "asNumber": 64500,
+        "asOrg": "synthetic-home-isp-64500",
+        "isProxy": false
+      },
+      "debugContext": {
+        "debugData": {
+          "requestUri": "/idp/idx/identify"
+        }
+      }
+    }
+  ]
+}
