@@ -1,0 +1,83 @@
+id: DAC-MDE-0138
+title: 'GitLab Workhorse lineage: unexpected child of gitlab-workhorse, or any child of the ExifTool or helper process it started'
+description: >-
+  Attack phase: initial access to execution, post-exploitation of an image-parsing or upload-handling RCE in
+  GitLab's web tier. GitLab Workhorse (gitlab-workhorse) is a Go reverse proxy that, per its public source, starts
+  only a fixed set of helper processes: exiftool (EXIF stripping of uploaded images), gitlab-exif-strip,
+  gitlab-resize-image, gitlab-zip-cat and gitlab-zip-metadata. CVE-2021-22205 (CISA KEV, exploited in the wild since
+  mid-2021 per Rapid7) passed attacker-supplied DjVu images to that ExifTool, which ran attacker commands as the git
+  user. On Linux DeviceProcessEvents this rule alerts when (a) gitlab-workhorse starts anything outside that helper set,
+  or (b) a process whose parent is gitlab-workhorse and which is ExifTool or one of the helpers starts any child
+  process. ExifTool and the Go helpers do not need to start child processes to do their job, so any child is the
+  signal. This is an allowlist on process lineage, not on payload strings, so it does not depend on which command the
+  attacker runs. ExifTool is a Perl script, so its image can show as perl with exiftool in the command line; both
+  forms are handled. UNTESTED in a tenant or lab; telemetry_validated false; FP rate not measured.
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - initial-access
+  - execution
+  techniques:
+  - T1190
+  - T1059.004
+severity: high
+false_positives:
+- Workhorse's operator-set config_command (workhorse/internal/config/config.go runs it with exec.Command when the config is loaded, normally at startup). If you use it, allowlist that exact command line. Expect one alert per Workhorse start otherwise.
+- A future GitLab release that adds a new Workhorse helper binary. Check the Workhorse source (exec.Command calls under workhorse/internal) on upgrade and add the new name to WorkhorseHelpers.
+- Custom or patched Workhorse builds, or wrapper scripts that operators put in front of exiftool (for example a shell wrapper that adds logging). Allowlist the wrapper path after review.
+- If Workhorse is started through a shell wrapper, the wrapper is the parent, not gitlab-workhorse, and the rule is blind rather than noisy (see REVIEW.md).
+references:
+- https://www.rapid7.com/blog/post/2021/11/01/gitlab-unauthenticated-remote-code-execution-cve-2021-22205-exploited-in-the-wild/
+- https://nvd.nist.gov/vuln/detail/CVE-2021-22205
+- https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- https://github.com/gitlabhq/gitlabhq/blob/d7b9a6176ab4e279465ba3ee09922cde2b74de47/workhorse/internal/upload/exif/exif.go
+- https://github.com/gitlabhq/gitlabhq/blob/d7b9a6176ab4e279465ba3ee09922cde2b74de47/workhorse/internal/imageresizer/image_resizer.go
+- https://github.com/gitlabhq/gitlabhq/blob/d7b9a6176ab4e279465ba3ee09922cde2b74de47/workhorse/internal/artifacts/entry.go
+- https://github.com/gitlabhq/gitlabhq/blob/d7b9a6176ab4e279465ba3ee09922cde2b74de47/workhorse/internal/upload/artifacts_uploader.go
+- https://github.com/gitlabhq/gitlabhq/blob/d7b9a6176ab4e279465ba3ee09922cde2b74de47/workhorse/internal/config/config.go
+- https://github.com/SigmaHQ/sigma/blob/master/rules/linux/process_creation/proc_creation_lnx_susp_webserver_child_process.yml
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+- https://attack.mitre.org/techniques/T1190/
+- https://attack.mitre.org/techniques/T1059/004/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- AccountName
+- FileName
+- FolderPath
+- ProcessCommandLine
+- InitiatingProcessFileName
+- InitiatingProcessCommandLine
+- InitiatingProcessAccountName
+- InitiatingProcessParentFileName
+tags:
+- behavioural
+- linux
+- gitlab
+- ci-cd
+- process-lineage
+- cve-2021-22205
+query:
+  defender: |
+    let Lookback = 1d;
+    let WorkhorseHelpers = dynamic(["exiftool", "gitlab-exif-strip", "gitlab-resize-image", "gitlab-zip-cat", "gitlab-zip-metadata"]);
+    DeviceProcessEvents
+    | where Timestamp > ago(Lookback)
+    | where InitiatingProcessFileName =~ "gitlab-workhorse" or InitiatingProcessParentFileName =~ "gitlab-workhorse"
+    | extend ChildIsExiftoolScript = FileName startswith "perl" and ProcessCommandLine contains "exiftool"
+    | extend ParentIsExiftoolOrHelper = InitiatingProcessFileName in~ (WorkhorseHelpers)
+        or (InitiatingProcessFileName startswith "perl" and InitiatingProcessCommandLine contains "exiftool")
+    | extend Lineage = case(
+        InitiatingProcessFileName =~ "gitlab-workhorse" and not(FileName in~ (WorkhorseHelpers)) and not(ChildIsExiftoolScript), "unexpected_child_of_workhorse",
+        InitiatingProcessParentFileName =~ "gitlab-workhorse" and ParentIsExiftoolOrHelper and not(FileName in~ (WorkhorseHelpers)) and not(ChildIsExiftoolScript), "child_of_workhorse_helper",
+        "")
+    | where isnotempty(Lineage)
+    | project Timestamp, DeviceId, DeviceName, Lineage, AccountName, FileName, FolderPath, ProcessCommandLine,
+        InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName, InitiatingProcessParentFileName
