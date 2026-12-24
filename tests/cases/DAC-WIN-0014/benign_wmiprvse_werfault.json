@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmiprvse_susp_child_processes.yml (filter_main_werfault)",
+  "platform": "splunk",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+  "label": "benign",
+  "variant": "WmiPrvSE starts WerFault.exe (crash reporting, a documented legitimate child)",
+  "expect_alert": false,
+  "result": "not run by CI (no Splunk runner in this repo). Local Python stand-in of the SPL logic (/workspace/stress-work/DAC-WIN-0014/run_fixtures.py, not in repo): alert=false, matches expectation",
+  "events": [
+    {
+      "EventCode": "1",
+      "host": "synthetic-win-01",
+      "UtcTime": "2026-12-24 10:00:00.000",
+      "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+      "ParentCommandLine": "C:\\Windows\\system32\\wbem\\wmiprvse.exe -secured -Embedding",
+      "Image": "C:\\Windows\\System32\\WerFault.exe",
+      "OriginalFileName": "WerFault.exe",
+      "CommandLine": "C:\\Windows\\system32\\WerFault.exe -u -p 4120 -s 512",
+      "User": "NT AUTHORITY\\SYSTEM"
+    }
+  ]
+}

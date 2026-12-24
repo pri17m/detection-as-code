@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_renamed_binary_highly_relevant.yml ; https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_winrm_susp_child_process.yml",
+  "platform": "splunk",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+  "label": "malicious",
+  "variant": "WinRM session starts a renamed copy of powershell.exe (Image svc.exe, OriginalFileName PowerShell.EXE). Missed before (basename only)",
+  "expect_alert": true,
+  "result": "not run by CI (no Splunk runner in this repo). Local Python stand-in of the SPL logic (/workspace/stress-work/DAC-WIN-0014/run_fixtures.py, not in repo): alert=true, matches expectation",
+  "events": [
+    {
+      "EventCode": "1",
+      "host": "synthetic-win-01",
+      "UtcTime": "2026-12-24 10:00:00.000",
+      "ParentImage": "C:\\Windows\\System32\\wsmprovhost.exe",
+      "ParentCommandLine": "C:\\Windows\\system32\\wsmprovhost.exe -Embedding",
+      "Image": "C:\\Users\\Public\\svc.exe",
+      "OriginalFileName": "PowerShell.EXE",
+      "CommandLine": "svc.exe -NoProfile -Command Get-Process",
+      "User": "LAB\\synthetic-admin"
+    }
+  ]
+}

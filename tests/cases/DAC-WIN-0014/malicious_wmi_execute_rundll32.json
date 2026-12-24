@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1047/T1047.md (WMI Execute rundll32, 00738d2a-4651-4d76-adf2-c43a41dfb243)",
+  "platform": "splunk",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+  "label": "malicious",
+  "variant": "Atomic T1047 'WMI Execute rundll32': process call create of rundll32 <dll>,StartW lands as a WmiPrvSE child (regression)",
+  "expect_alert": true,
+  "result": "not run by CI (no Splunk runner in this repo). Local Python stand-in of the SPL logic (/workspace/stress-work/DAC-WIN-0014/run_fixtures.py, not in repo): alert=true, matches expectation",
+  "events": [
+    {
+      "EventCode": "1",
+      "host": "synthetic-win-01",
+      "UtcTime": "2026-12-24 10:00:00.000",
+      "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+      "ParentCommandLine": "C:\\Windows\\system32\\wbem\\wmiprvse.exe -secured -Embedding",
+      "Image": "C:\\Windows\\System32\\rundll32.exe",
+      "OriginalFileName": "RUNDLL32.EXE",
+      "CommandLine": "rundll32.exe C:\\AtomicRedTeam\\ExternalPayloads\\calc.dll,StartW",
+      "User": "LAB\\synthetic-admin"
+    }
+  ]
+}
