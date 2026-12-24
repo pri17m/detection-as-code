@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/gitlabhq/gitlabhq/blob/d7b9a6176ab4e279465ba3ee09922cde2b74de47/workhorse/internal/upload/exif/exif.go ; https://www.rapid7.com/blog/post/2021/11/01/gitlab-unauthenticated-remote-code-execution-cve-2021-22205-exploited-in-the-wild/ ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "near_miss",
+  "variant": "GitLab Rails (puma) runs git: different lineage, out of scope for this rule",
+  "expect_alert": false,
+  "result": "not run (no Defender runner in this repo). Local TypeScript stand-in of the KQL logic: 0 row(s), matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-20T11:00:00Z",
+      "DeviceId": "synthetic-device-gitlab01",
+      "DeviceName": "gitlab01",
+      "AccountName": "git",
+      "InitiatingProcessAccountName": "git",
+      "FileName": "git",
+      "FolderPath": "/opt/gitlab/embedded/bin/git",
+      "ProcessCommandLine": "git --version",
+      "InitiatingProcessFileName": "ruby",
+      "InitiatingProcessCommandLine": "puma 6.4.0 (unix:///var/opt/gitlab/gitlab-rails/sockets/gitlab.socket) [gitlab-puma-worker]",
+      "InitiatingProcessParentFileName": "ruby"
+    }
+  ]
+}

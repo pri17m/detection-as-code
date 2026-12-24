@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://github.com/gitlabhq/gitlabhq/blob/d7b9a6176ab4e279465ba3ee09922cde2b74de47/workhorse/internal/upload/exif/exif.go ; https://www.rapid7.com/blog/post/2021/11/01/gitlab-unauthenticated-remote-code-execution-cve-2021-22205-exploited-in-the-wild/ ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "benign",
+  "variant": "Avatar resize and CI artifact metadata helpers",
+  "expect_alert": false,
+  "result": "not run (no Defender runner in this repo). Local TypeScript stand-in of the KQL logic: 0 row(s), matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-20T11:00:00Z",
+      "DeviceId": "synthetic-device-gitlab01",
+      "DeviceName": "gitlab01",
+      "AccountName": "git",
+      "InitiatingProcessAccountName": "git",
+      "FileName": "gitlab-resize-image",
+      "FolderPath": "/opt/gitlab/embedded/bin/gitlab-resize-image",
+      "ProcessCommandLine": "gitlab-resize-image",
+      "InitiatingProcessFileName": "gitlab-workhorse",
+      "InitiatingProcessCommandLine": "/opt/gitlab/embedded/bin/gitlab-workhorse -listenNetwork unix -listenAddr /var/opt/gitlab/gitlab-workhorse/sockets/socket -authBackend http://localhost:8080 -config config.toml",
+      "InitiatingProcessParentFileName": "runsv"
+    },
+    {
+      "Timestamp": "2026-12-20T11:00:00Z",
+      "DeviceId": "synthetic-device-gitlab01",
+      "DeviceName": "gitlab01",
+      "AccountName": "git",
+      "InitiatingProcessAccountName": "git",
+      "FileName": "gitlab-zip-metadata",
+      "FolderPath": "/opt/gitlab/embedded/bin/gitlab-zip-metadata",
+      "ProcessCommandLine": "gitlab-zip-metadata -zip-reader-limit 104857600",
+      "InitiatingProcessFileName": "gitlab-workhorse",
+      "InitiatingProcessCommandLine": "/opt/gitlab/embedded/bin/gitlab-workhorse -listenNetwork unix -listenAddr /var/opt/gitlab/gitlab-workhorse/sockets/socket -authBackend http://localhost:8080 -config config.toml",
+      "InitiatingProcessParentFileName": "runsv"
+    }
+  ]
+}
