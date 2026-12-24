@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "source": "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.006/T1021.006.md (Invoke-Command ... {whoami}, 5295bd61-bd7e-4744-9d52-85962a4cf2d6)",
+  "platform": "splunk",
+  "sourcetype": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+  "label": "near_miss",
+  "variant": "Atomic T1021.006 Invoke-Command whoami runs whoami.exe under wsmprovhost. Not matched (whoami dropped, see REVIEW.md). Known gap",
+  "expect_alert": false,
+  "result": "not run by CI (no Splunk runner in this repo). Local Python stand-in of the SPL logic (/workspace/stress-work/DAC-WIN-0014/run_fixtures.py, not in repo): alert=false, matches expectation",
+  "events": [
+    {
+      "EventCode": "1",
+      "host": "synthetic-win-01",
+      "UtcTime": "2026-12-24 10:00:00.000",
+      "ParentImage": "C:\\Windows\\System32\\wsmprovhost.exe",
+      "ParentCommandLine": "C:\\Windows\\system32\\wsmprovhost.exe -Embedding",
+      "Image": "C:\\Windows\\System32\\whoami.exe",
+      "OriginalFileName": "whoami.exe",
+      "CommandLine": "\"C:\\Windows\\system32\\whoami.exe\"",
+      "User": "LAB\\synthetic-admin"
+    }
+  ]
+}

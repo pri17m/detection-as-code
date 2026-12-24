@@ -1,8 +1,13 @@
 id: DAC-WIN-0014
 title: WmiPrvSE / wsmprovhost unusual children (Sysmon 1)
-description: Detects suspicious child processes spawned by WmiPrvSE.exe (WMI) or wsmprovhost.exe (WinRM
-  provider host), common in remote execution and lateral movement. Requires Sysmon ProcessCreate.
-author: Threat Detection Engineering
+description: Detects WmiPrvSE.exe (WMI provider host) or wsmprovhost.exe (WinRM / PowerShell remoting
+  host) starting a script host, shell or download LOLBin on the target machine. Phase caught - execution
+  on the target after remote WMI (T1047, e.g. Impacket wmiexec cmd.exe /Q /c) or WinRM (T1021.006)
+  lateral movement. The child is matched on the Image basename or on the PE OriginalFileName, so a
+  renamed copy (svc.exe with OriginalFileName PowerShell.EXE) still matches. bitsadmin is matched only
+  under wsmprovhost. Requires Sysmon ProcessCreate (Event ID 1). Grandchild processes (cmd.exe then
+  mshta.exe) and in-process WMI/PowerShell activity with no child process are not covered.
+author: DaC
 status: experimental
 platforms:
 - splunk
@@ -20,27 +25,39 @@ mitre:
   - T1021.006
 severity: high
 false_positives:
-- Legitimate remote administration tooling; tune allowlists for known management servers.
+- Legitimate remote administration over WinRM / PowerShell remoting (SigmaHQ 5cc2cda8 and 692f0bec list WinRM
+  as a false positive); tune by admin account and jump host.
+- Configuration Manager (CCM) client and App-V client launching PowerShell through WMI (SigmaHQ 692f0bec
+  false positives AppvClient, CCM).
+- cmd.exe under WmiPrvSE is noisier than the other children (SigmaHQ 8a582fe2 only alerts on cmd.exe when its
+  command line names a script host or LOLBin). Kept broad here so Impacket wmiexec (cmd.exe /Q /c) still matches.
 references:
+- https://attack.mitre.org/techniques/T1047/
+- https://attack.mitre.org/techniques/T1021/006/
 - https://learn.microsoft.com/sysinternals/downloads/sysmon
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmiprvse_susp_child_processes.yml
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmiprvse_spawns_powershell.yml
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_winrm_susp_child_process.yml
+- https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_renamed_binary_highly_relevant.yml
+- https://github.com/fortra/impacket/blob/master/examples/wmiexec.py
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1047/T1047.md
+- https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.006/T1021.006.md
+- https://lolbas-project.github.io/lolbas/Binaries/Certutil/
+- https://lolbas-project.github.io/lolbas/Binaries/Bitsadmin/
 telemetry_validated: false
 required_fields:
+- EventCode
 - Image
+- OriginalFileName
 - CommandLine
 - ParentImage
+- ParentCommandLine
 - User
 query:
-  splunk: '`windows_sysmon` EventCode=1
-
-    | eval parent=lower(ParentImage)
-
-    | where match(parent,"\\\\wmiprvse\\.exe$|\\\\wsmprovhost\\.exe$")
-
-    | eval child=lower(Image)
-
-    | where match(child,"\\\\(powershell|cmd|rundll32|mshta|wscript|cscript|regsvr32)\\.exe$")
-
-    | stats count values(CommandLine) as command_lines values(ParentCommandLine) as parent_command_lines
-    by host, User, parent, child
-
-    '
+  splunk: |
+    `windows_sysmon` EventCode=1
+    | eval parent=lower(replace(ParentImage,"^.*\\\\",""))
+    | where parent="wmiprvse.exe" OR parent="wsmprovhost.exe"
+    | eval child=lower(replace(Image,"^.*\\\\","")), ofn=lower(OriginalFileName)
+    | where match(child,"^(powershell|pwsh|cmd|rundll32|mshta|wscript|cscript|regsvr32|certutil)\\.exe$") OR match(ofn,"^(powershell\\.exe|pwsh\\.dll|cmd\\.exe|rundll32\\.exe|mshta\\.exe|wscript\\.exe|cscript\\.exe|regsvr32\\.exe|certutil\\.exe)$") OR (parent="wsmprovhost.exe" AND (child="bitsadmin.exe" OR ofn="bitsadmin.exe"))
+    | stats count min(_time) as first_seen max(_time) as last_seen values(Image) as images values(OriginalFileName) as original_file_names values(CommandLine) as command_lines values(ParentCommandLine) as parent_command_lines by host, User, parent, child
