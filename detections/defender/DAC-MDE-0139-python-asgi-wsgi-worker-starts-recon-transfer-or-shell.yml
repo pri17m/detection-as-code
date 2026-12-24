@@ -1,0 +1,87 @@
+id: DAC-MDE-0139
+title: 'Python ASGI/WSGI web worker (uvicorn, gunicorn, Langflow and similar) starts recon, download or reverse-shell tooling'
+description: >-
+  Attack phase: execution right after remote code execution in a Python web application (ATT&CK T1190 then
+  T1059.004/T1059.006). Python web servers run inside the interpreter, so the process image of the worker is python3.x,
+  not "gunicorn" or "uvicorn". A parent match on the image name, as in generic web-server-child rules, misses them. This rule
+  identifies the worker by its command line (uvicorn, gunicorn including setproctitle "gunicorn: worker", hypercorn,
+  daphne, waitress-serve, uwsgi, Django runserver, flask run, langflow run). It alerts when that worker starts either a
+  recon or transfer binary (whoami, id, hostname, printenv, ifconfig, ip, netstat, ss, curl, wget, nc, ncat, netcat,
+  socat, base64), or a shell whose command line runs one of those or reads /etc/passwd, opens /dev/tcp, runs bash -i,
+  decodes base64 or calls a cloud metadata endpoint. Trend Micro documented this exact shape for CVE-2025-3248 in
+  Langflow (CISA KEV, exploited to deploy the Flodrix botnet): exec() payloads calling
+  subprocess.check_output("whoami", shell=True) and then printenv, followed by a download of the botnet. The fixed
+  "uname -p" call that Python's own platform module makes is excluded. UNTESTED in a tenant;
+  telemetry_validated false; FP rate not measured.
+author: DaC
+status: experimental
+platforms:
+- defender
+sourcetypes:
+- mde:advanced_hunting
+mitre:
+  tactics:
+  - initial-access
+  - execution
+  - discovery
+  techniques:
+  - T1190
+  - T1059.004
+  - T1059.006
+  - T1033
+  - T1082
+severity: high
+false_positives:
+- Python web apps that shell out on purpose, for example health or diagnostics endpoints that run hostname, ip or netstat, or apps that fetch files with curl or wget instead of a Python HTTP client. Allowlist by InitiatingProcessCommandLine plus ProcessCommandLine after a baseline (not measured).
+- Libraries that call system tools under the worker. Python's platform.processor() runs "uname -p" (excluded). Other library helpers that run listed tools are not catalogued; add them after review.
+- Development servers (manage.py runserver, flask run) on developer machines where the developer's code runs these tools. Scope to server device groups if that is noisy.
+references:
+- https://www.trendmicro.com/en_us/research/25/f/langflow-vulnerability-flodric-botnet.html
+- https://nvd.nist.gov/vuln/detail/CVE-2025-3248
+- https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2025-059/
+- https://censys.com/blog/poking-the-flodrix-botnet/
+- https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- https://github.com/langflow-ai/langflow/blob/main/src/backend/base/langflow/__main__.py
+- https://github.com/python/cpython/blob/3.12/Lib/platform.py
+- https://github.com/SigmaHQ/sigma/blob/master/rules/linux/process_creation/proc_creation_lnx_susp_webserver_child_process.yml
+- https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table
+- https://attack.mitre.org/techniques/T1190/
+- https://attack.mitre.org/techniques/T1059/004/
+- https://attack.mitre.org/techniques/T1059/006/
+telemetry_validated: false
+required_fields:
+- Timestamp
+- DeviceId
+- DeviceName
+- AccountName
+- FileName
+- FolderPath
+- ProcessCommandLine
+- InitiatingProcessFileName
+- InitiatingProcessCommandLine
+- InitiatingProcessAccountName
+- InitiatingProcessParentFileName
+tags:
+- behavioural
+- linux
+- python
+- web-shell
+- rce-post-exploitation
+- cve-2025-3248
+query:
+  defender: |
+    let Lookback = 1d;
+    let ReconOrTransfer = dynamic(["whoami", "id", "hostname", "printenv", "ifconfig", "ip", "netstat", "ss", "curl", "wget", "nc", "ncat", "netcat", "socat", "base64"]);
+    let Shells = dynamic(["sh", "bash", "dash", "ash", "zsh", "ksh", "busybox"]);
+    DeviceProcessEvents
+    | where Timestamp > ago(Lookback)
+    | where InitiatingProcessFileName matches regex @"(?i)^(python[0-9.]*|gunicorn|uvicorn|uwsgi)$"
+    | where InitiatingProcessCommandLine matches regex @"(?i)(\buvicorn\b|\bgunicorn\b|\bhypercorn\b|\bdaphne\b|\bwaitress-serve\b|\buwsgi\b|manage\.py\s+runserver|\bflask\s+run\b|-m\s+flask\b|\blangflow\s+run\b)"
+    | where not(FileName =~ "uname" and ProcessCommandLine matches regex @"(?i)^\S*uname\s+-p\s*$")
+    | extend ChildKind = case(
+        FileName in~ (ReconOrTransfer), "recon_or_transfer_binary",
+        FileName in~ (Shells) and ProcessCommandLine matches regex @"(?i)((^|[;&|(\x60]|\s-c\s+[""']?)\s*(whoami|id|hostname|printenv|ifconfig|netstat|curl|wget|nc|ncat|socat|uname\s+-a)\b|/etc/passwd|/etc/shadow|/dev/tcp/|\bbash\s+-i\b|base64\s+(-d|--decode)|169\.254\.169\.254|metadata\.google\.internal)", "shell_running_recon_transfer_or_reverse_shell",
+        "")
+    | where isnotempty(ChildKind)
+    | project Timestamp, DeviceId, DeviceName, ChildKind, AccountName, FileName, FolderPath, ProcessCommandLine,
+        InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName, InitiatingProcessParentFileName

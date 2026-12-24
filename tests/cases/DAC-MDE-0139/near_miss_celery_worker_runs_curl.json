@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "source": "synthetic; https://www.trendmicro.com/en_us/research/25/f/langflow-vulnerability-flodric-botnet.html ; https://github.com/langflow-ai/langflow/blob/main/src/backend/base/langflow/__main__.py ; https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+  "platform": "defender",
+  "table": "DeviceProcessEvents",
+  "label": "near_miss",
+  "variant": "Celery task worker (not a web worker) runs curl: out of scope",
+  "expect_alert": false,
+  "result": "not run (no Defender runner in this repo). Local TypeScript stand-in of the KQL logic: 0 row(s), matches expectation",
+  "events": [
+    {
+      "Timestamp": "2026-12-20T12:00:00Z",
+      "DeviceId": "synthetic-device-app01",
+      "DeviceName": "app01",
+      "AccountName": "appsvc",
+      "InitiatingProcessAccountName": "appsvc",
+      "InitiatingProcessParentFileName": "python3.11",
+      "FileName": "curl",
+      "FolderPath": "/usr/bin/curl",
+      "ProcessCommandLine": "curl -s https://example.com/health",
+      "InitiatingProcessFileName": "python3.12",
+      "InitiatingProcessCommandLine": "/usr/bin/python3.12 -m celery -A proj worker -l info"
+    }
+  ]
+}
