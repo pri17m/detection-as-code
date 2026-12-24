@@ -1,14 +1,14 @@
 {
   "summary": {
-    "detections_total": 941,
-    "detections_with_mitre": 941,
+    "detections_total": 942,
+    "detections_with_mitre": 942,
     "detections_with_mitre_percent": 100.0,
-    "unique_techniques": 229,
+    "unique_techniques": 230,
     "platform_counts": {
       "crowdstrike": 172,
       "defender": 109,
       "google_secops": 84,
-      "splunk": 659
+      "splunk": 660
     }
   },
   "techniques": {
@@ -808,12 +808,16 @@
       "DAC-ENTRA-0034",
       "DAC-MDE-0053",
       "DAC-MDE-0109",
+      "DAC-OKTA-0014",
       "DAC-WIN-0010",
       "DAC-WIN-0109",
       "DAC-WIN-0132",
       "DAC-WIN-0135",
       "DAC-WIN-0136",
       "DAC-WIN-0137"
+    ],
+    "T1110.004": [
+      "DAC-OKTA-0014"
     ],
     "T1112": [
       "DAC-CS-0121",

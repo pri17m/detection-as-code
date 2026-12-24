@@ -1,0 +1,262 @@
+{
+  "synthetic": true,
+  "source": "derived from field paths in https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1110.003/okta_multiple_users_from_ip/okta_multiple_users_from_ip.log ; IPs from RFC 5737 documentation ranges, ASNs from RFC 5398 documentation range",
+  "platform": "splunk",
+  "sourcetype": "OktaIM2:log",
+  "label": "near_miss",
+  "variant": "payload shape: 10 users fail from one IP (DAC-OKTA-0007 covers this; this rule needs 5+ IPs)",
+  "expect_alert": false,
+  "result": "not run by CI (no Splunk runner in this repo). Local TypeScript stand-in of the query logic: 0 row(s), matches expectation",
+  "events": [
+    {
+      "actor": {
+        "id": "00ufb5gta21oowKfZ5d7",
+        "type": "User",
+        "alternateId": "user1@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:32.404Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00ufb5hl37Mmglvuo5d7",
+        "type": "User",
+        "alternateId": "user2@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:24.161Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00udumbe8xQoWoPtg5d7",
+        "type": "User",
+        "alternateId": "user3@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:15.754Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00udumbe8xQoWoPtg5d7",
+        "type": "User",
+        "alternateId": "user4@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:15.754Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00udumbe8xQoWoPtg5d7",
+        "type": "User",
+        "alternateId": "user5@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:15.754Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00udumbe8xQoWoPtg5d7",
+        "type": "User",
+        "alternateId": "user6@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:15.754Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00udumbe8xQoWoPtg5d7",
+        "type": "User",
+        "alternateId": "user7@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:15.754Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00udumbe8xQoWoPtg5d7",
+        "type": "User",
+        "alternateId": "user8@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:15.754Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00udumbe8xQoWoPtg5d7",
+        "type": "User",
+        "alternateId": "user9@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:15.754Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    },
+    {
+      "actor": {
+        "id": "00udumbe8xQoWoPtg5d7",
+        "type": "User",
+        "alternateId": "user10@mail.com"
+      },
+      "client": {
+        "ipAddress": "120.1.121.43",
+        "userAgent": {
+          "rawUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+      },
+      "displayMessage": "User login to Okta",
+      "eventType": "user.session.start",
+      "outcome": {
+        "result": "FAILURE",
+        "reason": "INVALID_CREDENTIALS"
+      },
+      "published": "2024-02-28T19:10:15.754Z",
+      "securityContext": {
+        "asNumber": 12271,
+        "asOrg": "twc internal spectrum",
+        "isProxy": false
+      }
+    }
+  ]
+}

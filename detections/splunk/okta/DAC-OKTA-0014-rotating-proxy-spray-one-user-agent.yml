@@ -1,0 +1,66 @@
+id: DAC-OKTA-0014
+title: 'Okta: ten or more users fail sign-in with one user agent from five or more IPs in three or more ASNs in 10 minutes (rotating-proxy spray)'
+description: 'Attack phase: initial access, credential spraying or stuffing before the first successful sign-in. Okta System Log user.session.start events are binned into 10-minute windows. Per user agent (client.userAgent.rawUserAgent) and per user (actor.alternateId) the query keeps users that had at least one FAILURE with outcome.reason INVALID_CREDENTIALS and no SUCCESS in the same window, so a user who mistyped and then signed in is not counted. It alerts when one user agent has ten or more such users, spread over five or more client.ipAddress values in three or more securityContext.asNumber values, with no more than three users per IP on average. This is the shape Okta described in April 2024 (credential stuffing routed through TOR and residential proxies) and Cisco Talos described for the March 2024 brute-force campaign (TOR exit nodes and proxy services such as VPN Gate, IPIDEA and BigMama). Companion to DAC-OKTA-0007, which keys on one client IP and is bypassed by rotating the source IP per attempt; this rule pivots on the user agent instead. An attacker who also randomises the user agent per request is not caught (see REVIEW.md). Field paths and values come from the Splunk attack_data sample okta_multiple_users_from_ip.log. Thresholds are unmeasured starting points. telemetry_validated false.'
+author: DaC
+status: experimental
+platforms:
+- splunk
+sourcetypes:
+- OktaIM2:log
+mitre:
+  tactics:
+  - credential-access
+  techniques:
+  - T1110.003
+  - T1110.004
+severity: medium
+false_positives:
+- A large remote workforce on one managed browser build after a forced password reset or an SSO outage, where ten or more users on home ISPs fail and do not succeed again inside the same 10 minutes. The no-success-in-window condition and the three-ASN floor reduce this; the rate is not measured.
+- Load or SSO regression tests that replay failed sign-ins for many test accounts from a cloud test grid with one user agent. Allowlist the test accounts or the test user agent after a baseline.
+- A user agent of "unknown" (field missing) groups unrelated API clients together. Review those rows by securityContext.asOrg before acting.
+references:
+- https://www.helpnetsecurity.com/2024/04/29/okta-credential-stuffing/
+- https://sec.okta.com/articles/blockanonymizers/
+- https://blog.talosintelligence.com/large-scale-brute-force-activity-targeting-vpns-ssh-services-with-commonly-used-login-credentials/
+- https://github.com/splunk/security_content/blob/develop/detections/application/okta_multiple_users_failing_to_authenticate_from_ip.yml
+- https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1110.003/okta_multiple_users_from_ip/okta_multiple_users_from_ip.log
+- https://developer.okta.com/docs/okta-event-types.csv
+- https://developer.okta.com/docs/reference/system-log-query/
+- https://splunk.github.io/splunk-add-on-for-okta-identity-cloud/Sourcetypes/
+- https://attack.mitre.org/techniques/T1110/003/
+- https://attack.mitre.org/techniques/T1110/004/
+- 'Attribution: splunk/security_content and splunk/attack_data (Apache-2.0), see THIRD_PARTY_NOTICES.md'
+telemetry_validated: false
+required_fields:
+- eventType
+- outcome.result
+- outcome.reason
+- actor.alternateId
+- client.ipAddress
+- client.userAgent.rawUserAgent
+- securityContext.asNumber
+- securityContext.asOrg
+- securityContext.isProxy
+tags:
+- okta
+- password-spray
+- credential-stuffing
+- residential-proxy
+- okta-system-log
+- behavioural
+- attack-data-payload
+- "companion:DAC-OKTA-0007"
+query:
+  splunk: |
+    sourcetype="OktaIM2:log" eventType="user.session.start" (outcome.result="FAILURE" OR outcome.result="SUCCESS")
+    | bin _time span=10m
+    | eval fail=if('outcome.result'="FAILURE" AND 'outcome.reason'="INVALID_CREDENTIALS", 1, 0)
+    | eval ok=if('outcome.result'="SUCCESS", 1, 0)
+    | eval proxy=if(lower('securityContext.isProxy')="true", 1, 0)
+    | eval ua=coalesce('client.userAgent.rawUserAgent', "unknown")
+    | stats sum(fail) as user_failures sum(ok) as user_successes max(proxy) as user_proxy values(client.ipAddress) as user_ips values(securityContext.asNumber) as user_asns values(securityContext.asOrg) as user_as_orgs by _time ua actor.alternateId
+    | where user_failures>=1 AND user_successes=0
+    | stats dc(actor.alternateId) as users sum(user_failures) as failures dc(user_ips) as src_ips dc(user_asns) as asns sum(user_proxy) as proxied_users values(actor.alternateId) as user values(user_ips) as src_ip values(user_as_orgs) as as_org by _time ua
+    | eval users_per_ip=round(users/src_ips, 1)
+    | where users>=10 AND src_ips>=5 AND asns>=3 AND users_per_ip<=3
+    | sort 0 - users
