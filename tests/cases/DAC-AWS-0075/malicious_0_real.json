@@ -1,0 +1,98 @@
+{
+  "label": "malicious",
+  "synthetic": false,
+  "source": "Real AWS CloudTrail from a lab account: Stratus Red Team v2.39.0 aws.defense-evasion.cloudtrail-event-selectors detonated 2026-12-31 as role stratus-tester; event #29 (the detonation: PutEventSelectors includeManagementEvents=false, readWriteType=ReadOnly on the Stratus trail) of replays/aws.defense-evasion.cloudtrail-event-selectors/events.jsonl (dac-cloud-lab)",
+  "modification": "userIdentity.accessKeyId removed (temporary STS session key ID; the session has expired and the IAM key used to get it was deleted after the run; not used by the rule). Otherwise verbatim.",
+  "sourcetype": "aws:cloudtrail",
+  "expect_alert": true,
+  "result": "not run by CI (no Splunk runner). Local Splunk 9.4.1 replay, 2026-12-31, index-agnostic (index=<customer_index> or *; lab used a scratch index, KV_MODE=json): 1 row(s) from 1 event(s), PASS",
+  "events": [
+    {
+      "awsRegion": "ap-south-1",
+      "eventCategory": "Management",
+      "eventID": "ef5cce0e-3027-4fe0-b719-107890fda042",
+      "eventName": "PutEventSelectors",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventTime": "2026-12-31T07:08:25Z",
+      "eventType": "AwsApiCall",
+      "eventVersion": "1.11",
+      "managementEvent": true,
+      "readOnly": false,
+      "recipientAccountId": "653543864786",
+      "requestID": "175842a7-0e90-4723-a551-74cc20e29929",
+      "requestParameters": {
+        "eventSelectors": [
+          {
+            "dataResources": [
+              {
+                "type": "AWS::S3::Object",
+                "values": []
+              },
+              {
+                "type": "AWS::Lambda::Function",
+                "values": []
+              }
+            ],
+            "excludeManagementEventSources": [],
+            "includeManagementEvents": false,
+            "readWriteType": "ReadOnly"
+          }
+        ],
+        "trailName": "stratus-red-team-ctes-e8cb4bc4-trail"
+      },
+      "resources": [
+        {
+          "ARN": "arn:aws:cloudtrail:ap-south-1:653543864786:trail/stratus-red-team-ctes-e8cb4bc4-trail",
+          "accountId": "653543864786",
+          "type": "AWS::CloudTrail::Trail"
+        }
+      ],
+      "responseElements": {
+        "eventSelectors": [
+          {
+            "dataResources": [
+              {
+                "type": "AWS::S3::Object",
+                "values": []
+              },
+              {
+                "type": "AWS::Lambda::Function",
+                "values": []
+              }
+            ],
+            "excludeManagementEventSources": [],
+            "includeManagementEvents": false,
+            "readWriteType": "ReadOnly"
+          }
+        ],
+        "trailARN": "arn:aws:cloudtrail:ap-south-1:653543864786:trail/stratus-red-team-ctes-e8cb4bc4-trail"
+      },
+      "sourceIPAddress": "52.70.32.91",
+      "tlsDetails": {
+        "cipherSuite": "TLS_AES_128_GCM_SHA256",
+        "clientProvidedHostHeader": "cloudtrail.ap-south-1.amazonaws.com",
+        "tlsVersion": "TLSv1.3"
+      },
+      "userAgent": "stratus-red-team_8e4287ce-a9cc-418f-9427-a455f87106f5",
+      "userIdentity": {
+        "accountId": "653543864786",
+        "arn": "arn:aws:sts::653543864786:assumed-role/stratus-tester/stratus-cloudtrail-event-selectors",
+        "principalId": "AROAZQKR77HJFWJFKTEOT:stratus-cloudtrail-event-selectors",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2026-12-31T07:08:06Z",
+            "mfaAuthenticated": "false"
+          },
+          "sessionIssuer": {
+            "accountId": "653543864786",
+            "arn": "arn:aws:iam::653543864786:role/stratus-tester",
+            "principalId": "AROAZQKR77HJFWJFKTEOT",
+            "type": "Role",
+            "userName": "stratus-tester"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    }
+  ]
+}

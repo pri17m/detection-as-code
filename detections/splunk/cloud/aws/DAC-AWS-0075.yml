@@ -1,0 +1,62 @@
+id: DAC-AWS-0075
+title: CloudTrail event or Insights selectors changed to stop or narrow management-event logging
+description: 'Behavior: PutEventSelectors on a trail after which no selector still records all management events, or PutInsightSelectors with an empty list (Insights turned off). Basic selectors count as full management logging only when includeManagementEvents is not false, readWriteType is not ReadOnly or WriteOnly and excludeManagementEventSources is empty. Advanced selectors count only when one selector has eventCategory equals Management with no readOnly field and no notEquals, notStartsWith or notEndsWith operator. Selectors are ORed by CloudTrail, so one full selector clears the event. The trail stays IsLogging=true, so StopLogging/DeleteTrail (DAC-AWS-0006, DAC-AWS-0061) and UpdateTrail (DAC-AWS-0007) rules miss this. Selectors are read with spath from the raw event. Telemetry validated 2026-12-31 on a real CloudTrail replay of Stratus Red Team aws.defense-evasion.cloudtrail-event-selectors, index-agnostic (index=<customer_index> or *). The advanced-selector and Insights branches are covered only by derived fixtures. See reviews/DAC-AWS-0075/REVIEW.md.'
+author: Detection Engineer
+status: experimental
+platforms:
+- splunk
+severity: high
+mitre:
+  tactics:
+  - defense-impairment
+  techniques:
+  - T1685.002
+sourcetypes:
+- aws:cloudtrail
+required_fields:
+- eventSource
+- eventName
+- errorCode
+- recipientAccountId
+- requestParameters.trailName
+- requestParameters.eventSelectors{}
+- requestParameters.advancedEventSelectors{}
+- requestParameters.insightSelectors{}
+- userIdentity.arn
+- userIdentity.type
+- sourceIPAddress
+- userAgent
+- awsRegion
+telemetry_validated: true
+false_positives:
+- 'Cost tuning that sets a trail to WriteOnly management events or excludes high-volume sources such as kms.amazonaws.com or rdsdata.amazonaws.com (AWS documents both). Check whether another trail in the account or organization still records them.'
+- 'A data-events-only trail by design (includeManagementEvents false) while a separate trail records management events.'
+- 'Infrastructure-as-code (e.g. Terraform event_selector or advanced_event_selector blocks) re-applying an intentionally narrowed selector.'
+- 'Turning off CloudTrail Insights to save cost.'
+- 'Failed attempts (errorCode set) are kept and shown with errorCode; they changed nothing but show intent.'
+references:
+- https://attack.mitre.org/techniques/T1685/002/
+- https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_PutEventSelectors.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_PutInsightSelectors.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html
+- https://stratus-red-team.cloud/attack-techniques/AWS/aws.defense-evasion.cloudtrail-event-selectors/
+- https://github.com/RhinoSecurityLabs/Cloud-Security-Research/tree/master/AWS/cloudtrail_guardduty_bypass
+tags:
+- aws
+- cloudtrail
+- logging-tamper
+- gap-fill
+- telemetry-validated
+- stratus-red-team
+query:
+  splunk: |
+    (sourcetype=aws:cloudtrail OR sourcetype=aws:cloudtrail:json OR sourcetype=aws:cloudtrail:event) eventSource="cloudtrail.amazonaws.com" eventName IN ("PutEventSelectors","PutInsightSelectors")
+    | spath path=requestParameters output=request_json
+    | spath path=requestParameters.eventSelectors{} output=basic_selectors
+    | spath path=requestParameters.advancedEventSelectors{} output=advanced_selectors
+    | eval basic_full_mgmt=mvmap(basic_selectors, if(NOT match(basic_selectors, "\"includeManagementEvents\"\s*:\s*false") AND NOT match(basic_selectors, "\"readWriteType\"\s*:\s*\"(ReadOnly|WriteOnly)\"") AND NOT match(basic_selectors, "\"excludeManagementEventSources\"\s*:\s*\[\s*\""), 1, null()))
+    | eval advanced_full_mgmt=mvmap(advanced_selectors, if(match(advanced_selectors, "\{[^{}]*\"eventCategory\"[^{}]*\"equals\"\s*:\s*\[\s*\"Management\"[^{}]*\}|\{[^{}]*\"equals\"\s*:\s*\[\s*\"Management\"[^{}]*\"eventCategory\"[^{}]*\}") AND NOT match(advanced_selectors, "\"readOnly\"") AND NOT match(advanced_selectors, "\"(notEquals|notStartsWith|notEndsWith)\""), 1, null()))
+    | eval selector_mode=case(eventName="PutInsightSelectors", "insights", isnotnull(advanced_selectors), "advanced", isnotnull(basic_selectors), "basic", true(), "none")
+    | eval logging_reduced=case(selector_mode="insights", if(match(request_json, "\"insightSelectors\"\s*:\s*\[\s*\]"), 1, 0), selector_mode="advanced", if(isnull(advanced_full_mgmt), 1, 0), selector_mode="basic", if(isnull(basic_full_mgmt), 1, 0), true(), 0)
+    | where logging_reduced=1
+    | table _time, eventName, selector_mode, userIdentity.arn, userIdentity.type, sourceIPAddress, userAgent, awsRegion, recipientAccountId, errorCode, requestParameters.trailName, request_json
