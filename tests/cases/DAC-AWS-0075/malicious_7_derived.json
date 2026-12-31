@@ -1,0 +1,63 @@
+{
+  "label": "malicious",
+  "synthetic": true,
+  "source": "Real AWS CloudTrail from a lab account: Stratus Red Team v2.39.0 aws.defense-evasion.cloudtrail-event-selectors detonated 2026-12-31 as role stratus-tester; derived from event #30 of replays/aws.defense-evasion.cloudtrail-event-selectors/events.jsonl (dac-cloud-lab)",
+  "modification": "eventName changed to PutInsightSelectors with insightSelectors=[] (Insights turned off); shape from the PutInsightSelectors API reference. responseElements set to null (the rule does not read it). userIdentity.accessKeyId removed (temporary STS session key ID; the session has expired and the IAM key used to get it was deleted after the run; not used by the rule). Otherwise verbatim.",
+  "sourcetype": "aws:cloudtrail",
+  "expect_alert": true,
+  "result": "not run by CI (no Splunk runner). Local Splunk 9.4.1 replay, 2026-12-31, index-agnostic (index=<customer_index> or *; lab used a scratch index, KV_MODE=json): 1 row(s) from 1 event(s), PASS",
+  "events": [
+    {
+      "awsRegion": "ap-south-1",
+      "eventCategory": "Management",
+      "eventID": "00000000-0000-4000-8000-000000007507",
+      "eventName": "PutInsightSelectors",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventTime": "2026-12-31T07:08:26Z",
+      "eventType": "AwsApiCall",
+      "eventVersion": "1.11",
+      "managementEvent": true,
+      "readOnly": false,
+      "recipientAccountId": "653543864786",
+      "requestID": "f7a936b1-77ec-489f-8078-37df66835066",
+      "requestParameters": {
+        "insightSelectors": [],
+        "trailName": "stratus-red-team-ctes-e8cb4bc4-trail"
+      },
+      "resources": [
+        {
+          "ARN": "arn:aws:cloudtrail:ap-south-1:653543864786:trail/stratus-red-team-ctes-e8cb4bc4-trail",
+          "accountId": "653543864786",
+          "type": "AWS::CloudTrail::Trail"
+        }
+      ],
+      "responseElements": null,
+      "sourceIPAddress": "34.205.83.112",
+      "tlsDetails": {
+        "cipherSuite": "TLS_AES_128_GCM_SHA256",
+        "clientProvidedHostHeader": "cloudtrail.ap-south-1.amazonaws.com",
+        "tlsVersion": "TLSv1.3"
+      },
+      "userAgent": "stratus-red-team_dc2da91d-e3d8-4667-922c-d31d28cd18b0",
+      "userIdentity": {
+        "accountId": "653543864786",
+        "arn": "arn:aws:sts::653543864786:assumed-role/stratus-tester/stratus-cloudtrail-event-selectors",
+        "principalId": "AROAZQKR77HJFWJFKTEOT:stratus-cloudtrail-event-selectors",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2026-12-31T07:08:06Z",
+            "mfaAuthenticated": "false"
+          },
+          "sessionIssuer": {
+            "accountId": "653543864786",
+            "arn": "arn:aws:iam::653543864786:role/stratus-tester",
+            "principalId": "AROAZQKR77HJFWJFKTEOT",
+            "type": "Role",
+            "userName": "stratus-tester"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "label": "malicious",
+  "synthetic": true,
+  "source": "Real AWS CloudTrail from a lab account: Stratus Red Team v2.39.0 aws.exfiltration.s3-backdoor-bucket-policy detonated 2026-12-31 as role stratus-tester; derived from event #22 of replays/aws.exfiltration.s3-backdoor-bucket-policy/events.jsonl (dac-cloud-lab)",
+  "modification": "Statement Principal replaced with \"*\" (public bucket policy). userIdentity.accessKeyId removed (temporary STS session key ID; the session has expired and the IAM key used to get it was deleted after the run; not used by the rule). Otherwise verbatim.",
+  "sourcetype": "aws:cloudtrail",
+  "expect_alert": true,
+  "result": "not run by CI (no Splunk runner). Local Splunk 9.4.1 replay, 2026-12-31, index-agnostic (index=<customer_index> or *; lab used a scratch index, KV_MODE=json): 1 row(s) from 1 event(s), PASS",
+  "events": [
+    {
+      "additionalEventData": {
+        "AuthenticationMethod": "AuthHeader",
+        "CipherSuite": "TLS_AES_128_GCM_SHA256",
+        "SignatureVersion": "SigV4",
+        "bytesTransferredIn": 412,
+        "bytesTransferredOut": 0,
+        "endTime": 1798700873793,
+        "httpStatusCode": 204,
+        "startTime": 1798700873474,
+        "x-amz-id-2": "DJSZm3YFfN4ZTEppjM1k/pW8Vz9FzD6nREkVt72n5Q5I1m9kpPnEySC1YCx8sGZ1xHu/Iqa41wcoZzCJUrwANchab3fiFC7r"
+      },
+      "awsRegion": "ap-south-1",
+      "eventCategory": "Management",
+      "eventID": "00000000-0000-4000-8000-000000001303",
+      "eventName": "PutBucketPolicy",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2026-12-31T07:07:53Z",
+      "eventType": "AwsApiCall",
+      "eventVersion": "1.11",
+      "managementEvent": true,
+      "readOnly": false,
+      "recipientAccountId": "653543864786",
+      "requestID": "272FWQACB0SKA2AQ",
+      "requestParameters": {
+        "Host": "stratus-red-team-bdbp-08816b18.s3.ap-south-1.amazonaws.com",
+        "bucketName": "stratus-red-team-bdbp-08816b18",
+        "bucketPolicy": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:GetBucketLocation",
+                "s3:ListBucket"
+              ],
+              "Effect": "Allow",
+              "Principal": "*",
+              "Resource": [
+                "arn:aws:s3:::stratus-red-team-bdbp-08816b18/*",
+                "arn:aws:s3:::stratus-red-team-bdbp-08816b18"
+              ]
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "policy": ""
+      },
+      "resources": [
+        {
+          "ARN": "arn:aws:s3:::stratus-red-team-bdbp-08816b18",
+          "accountId": "653543864786",
+          "type": "AWS::S3::Bucket"
+        }
+      ],
+      "responseElements": null,
+      "sourceIPAddress": "44.193.67.17",
+      "tlsDetails": {
+        "cipherSuite": "TLS_AES_128_GCM_SHA256",
+        "clientProvidedHostHeader": "stratus-red-team-bdbp-08816b18.s3.ap-south-1.amazonaws.com",
+        "keyExchange": "X25519MLKEM768",
+        "tlsVersion": "TLSv1.3"
+      },
+      "userAgent": "[stratus-red-team_d4fdd59d-f853-4319-ba94-55385864a189]",
+      "userIdentity": {
+        "accountId": "653543864786",
+        "arn": "arn:aws:sts::653543864786:assumed-role/stratus-tester/stratus-s3-backdoor-bucket-policy",
+        "principalId": "AROAZQKR77HJFWJFKTEOT:stratus-s3-backdoor-bucket-policy",
+        "sessionContext": {
+          "attributes": {
+            "creationDate": "2026-12-31T07:07:36Z",
+            "mfaAuthenticated": "false"
+          },
+          "sessionIssuer": {
+            "accountId": "653543864786",
+            "arn": "arn:aws:iam::653543864786:role/stratus-tester",
+            "principalId": "AROAZQKR77HJFWJFKTEOT",
+            "type": "Role",
+            "userName": "stratus-tester"
+          }
+        },
+        "type": "AssumedRole"
+      }
+    }
+  ]
+}

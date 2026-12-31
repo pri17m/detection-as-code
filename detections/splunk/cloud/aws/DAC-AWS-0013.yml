@@ -1,12 +1,19 @@
 false_positives:
-- Tune after baselining; experimental sketch may be noisy.
+- 'Cross-account sharing by design (data lake, log archive, partner or backup bucket) whose policy grants a known external account. Every policy update re-alerts; review and allowlist known (bucket, external account) pairs per environment.'
+- 'Principal "*" narrowed by a Condition (aws:SourceAccount, aws:SourceArn, aws:PrincipalOrgID, aws:SourceVpce). The rule does not parse Condition, so these alert; read request_json before closing.'
+- 'Infrastructure-as-code applies that re-put an unchanged cross-account policy.'
+- 'Failed attempts (errorCode set, e.g. AccessDenied or MalformedPolicy) are kept and shown with errorCode; they granted nothing but show intent.'
 required_fields:
 - eventSource
 - eventName
 - userIdentity.arn
 - sourceIPAddress
 - awsRegion
-telemetry_validated: false
+- recipientAccountId
+- errorCode
+- requestParameters.bucketName
+- requestParameters.bucketPolicy.Statement{}.Principal
+telemetry_validated: true
 author: Detection Engineer
 mitre:
   tactics:
@@ -17,24 +24,33 @@ id: DAC-AWS-0013
 status: experimental
 title: 'AWS: S3 PutBucketPolicy or PutBucketAcl granting external account'
 query:
-  splunk: '(sourcetype=aws:cloudtrail OR sourcetype=aws:cloudtrail:json OR sourcetype=aws:cloudtrail:event)
-
-    | search eventSource="s3.amazonaws.com" eventName IN ("PutBucketPolicy","PutBucketAcl","PutBucketPublicAccessBlock")
-
-    | search requestParameters="*Principal*" OR requestParameters="*AllUsers*" OR requestParameters="*AuthenticatedUsers*"
-
-    | table _time, eventName, userIdentity.arn, sourceIPAddress, awsRegion, errorCode, requestParameters
-
-    '
+  splunk: |
+    (sourcetype=aws:cloudtrail OR sourcetype=aws:cloudtrail:json OR sourcetype=aws:cloudtrail:event) eventSource="s3.amazonaws.com" eventName IN ("PutBucketPolicy","PutBucketAcl")
+    | spath path=requestParameters output=request_json
+    | spath path=requestParameters.bucketPolicy.Statement{}.Principal output=principal_raw
+    | spath path=requestParameters.bucketPolicy.Statement{}.Principal.AWS output=principal_aws
+    | spath path=requestParameters.bucketPolicy.Statement{}.Principal.AWS{} output=principal_aws_list
+    | eval principals=mvappend(mvfilter(principal_raw="*"), principal_aws, principal_aws_list)
+    | eval grantee_accounts=mvmap(principals, case(principals="*", "*", match(principals, "^(arn:aws[a-z-]*:(iam|sts)::)?\d{12}(:|$)"), replace(principals, "^(?:arn:aws[a-z-]*:(?:iam|sts)::)?(\d{12}).*$", "\1"), true(), null()))
+    | eval external_grantees=mvdedup(mvmap(grantee_accounts, if(grantee_accounts!=recipientAccountId, grantee_accounts, null())))
+    | eval public_acl_grant=if(eventName="PutBucketAcl" AND (match(request_json, "acs\.amazonaws\.com/groups/global/(AllUsers|AuthenticatedUsers)") OR match(request_json, "\"x-amz-acl\"\s*:\s*\"(public-read|public-read-write|authenticated-read)\"")), 1, 0)
+    | where mvcount(external_grantees)>0 OR public_acl_grant=1
+    | table _time, eventName, userIdentity.arn, sourceIPAddress, awsRegion, recipientAccountId, errorCode, requestParameters.bucketName, external_grantees, public_acl_grant, request_json
 severity: high
 references:
 - https://attack.mitre.org/techniques/T1537/
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html
+- https://stratus-red-team.cloud/attack-techniques/AWS/aws.exfiltration.s3-backdoor-bucket-policy/
 platforms:
 - splunk
 tags:
 - wave-c
 - P0
 - phase2-related
-description: PutBucketPolicy Principal external account
+- telemetry-validated
+- stratus-red-team
+description: 'PutBucketPolicy whose policy grants an AWS principal in another account (12-digit account ID or IAM/STS ARN whose account differs from recipientAccountId) or a wildcard principal ("*" or {"AWS":"*"}), or PutBucketAcl granting the AllUsers or AuthenticatedUsers groups (grantee URI, x-amz-grant-* header or public-read, public-read-write or authenticated-read canned ACL). The policy is read with spath from the raw event: Splunk JSON extraction only creates nested requestParameters.* fields, so the earlier requestParameters="*Principal*" filter never matched. Service principals (e.g. cloudtrail.amazonaws.com) and same-account principals do not alert. Telemetry validated 2026-12-31 on a real CloudTrail replay of Stratus Red Team aws.exfiltration.s3-backdoor-bucket-policy, index-agnostic (index=<customer_index> or *). The PutBucketAcl branch has no real payload yet. See reviews/DAC-AWS-0013/REVIEW.md.'
 sourcetypes:
 - aws:cloudtrail

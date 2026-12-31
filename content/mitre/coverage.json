@@ -1,14 +1,14 @@
 {
   "summary": {
-    "detections_total": 945,
-    "detections_with_mitre": 945,
+    "detections_total": 946,
+    "detections_with_mitre": 946,
     "detections_with_mitre_percent": 100.0,
     "unique_techniques": 230,
     "platform_counts": {
       "crowdstrike": 173,
       "defender": 111,
       "google_secops": 84,
-      "splunk": 660
+      "splunk": 661
     }
   },
   "techniques": {
@@ -1737,6 +1737,7 @@
       "DAC-AWS-0028",
       "DAC-AWS-0061",
       "DAC-AWS-0068",
+      "DAC-AWS-0075",
       "DAC-AZ-0004",
       "DAC-AZ-0005",
       "DAC-AZ-0019",
